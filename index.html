@@ -77,9 +77,16 @@
     font-family:var(--serif);font-style:italic;font-weight:500;
     font-size:clamp(20px, 4.6vw, 24px);line-height:1.35;color:var(--cream-70);
   }
-  .hero-cta{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:14px}
-  .hero-phone{font-size:13px;letter-spacing:.08em;color:var(--cream-45)}
-  .hero-phone:hover{color:var(--cream)}
+  .hero-cta{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+  .btn-menu{
+    min-height:64px;width:min(100%, 340px);padding:0 34px;
+    font-size:15px;letter-spacing:.16em;
+    box-shadow:0 14px 36px -12px rgba(0,0,0,.45);
+  }
+  .btn-menu svg{width:20px;height:20px;animation:nudge 1.8s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+  .hero-sub{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--cream-45)}
+  @media (prefers-reduced-motion: reduce){.btn-menu svg{animation:none}}
 
   .scroll-hint{
     margin-top:44px;display:flex;flex-direction:column;align-items:center;gap:8px;
@@ -367,12 +374,12 @@
   <p class="tagline">Кондитерский цех</p>
   <p class="lead">Домашние торты ручной работы&nbsp;— к&nbsp;празднику и&nbsp;просто так</p>
   <div class="hero-cta">
-    <a class="btn btn-solid js-wa" href="https://wa.me/77475022407" data-msg="Здравствуйте! Хочу заказать торт." target="_blank" rel="noopener">
-      <svg><use href="#i-wa"/></svg>Написать в WhatsApp
+    <a class="btn btn-solid btn-menu" href="#cakes">
+      Смотреть меню
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
     </a>
-    <a class="hero-phone js-tel" href="tel:+77475022407">+7 747 502 24 07</a>
+    <p class="hero-sub">Торты · Клубника в шоколаде · Бенто</p>
   </div>
-  <a class="scroll-hint" href="#cakes">Меню<span></span></a>
 </header>
 
 <nav class="menu-nav" aria-label="Разделы меню">
