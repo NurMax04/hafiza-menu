@@ -263,6 +263,15 @@
   .mini-kicker{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--cream-45)}
   .mini-title{margin-top:6px;padding-right:44px;font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.05}
   .mini-sub{margin-top:6px;font-size:13px;color:var(--cream-70)}
+  .mini-head{display:flex;gap:14px;align-items:center;padding-right:40px}
+  .mini-head .mini-title{padding-right:0;font-size:26px}
+  .mini-thumb{position:relative;flex:none;width:96px;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--wine-deep);border:1px solid var(--cream-15)}
+  .mini-thumb img{width:100%;height:100%;object-fit:cover;transition:opacity .25s}
+  .mini-thumb img.swap{opacity:.3}
+  .mini-thumb span{position:absolute;left:5px;right:5px;bottom:5px;padding:3px 4px;border-radius:999px;text-align:center;
+    background:rgba(64,8,18,.82);font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+  .mini-thumb span:empty{display:none}
+  @media (min-width:400px){.mini-thumb{width:110px}}
   .pick{border:1px solid var(--cream-15);background:transparent;color:var(--cream);cursor:pointer;
     font-family:var(--sans);font-weight:600;transition:background .2s,color .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
   .pick:hover{border-color:var(--cream-45)}
@@ -533,9 +542,14 @@
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
     <div class="mini-body">
-      <div class="mini-kicker">Соберу сам</div>
-      <h3 class="mini-title" id="b-title"></h3>
-      <p class="mini-sub" id="b-sub"></p>
+      <div class="mini-head">
+        <div class="mini-thumb"><img id="b-img" src="" alt=""><span id="b-tag"></span></div>
+        <div>
+          <div class="mini-kicker">Соберу сам</div>
+          <h3 class="mini-title" id="b-title"></h3>
+          <p class="mini-sub" id="b-sub"></p>
+        </div>
+      </div>
 
       <div class="modal-label" id="b-wlabel">Вес</div>
       <div class="weights" id="b-weights" role="radiogroup" aria-labelledby="b-wlabel"></div>
@@ -584,7 +598,7 @@
       text: "Воздушный бисквит со вкусом банана и черники — нежный и в меру сладкий. Сверху — венок из свежей голубики и золотой топпер, по бокам — кремовые лепестки. Свежий ягодный вкус для тех, кто любит полегче.",
     },
     {
-      name: "Сүтті қыз", weight: "4–5 кг", filling: "Молочная девочка", photo: "img/sutti-kyz.jpg?v=2",
+      name: "Сүтті қыз", weight: "4–5 кг", filling: "Молочная девочка", photo: "img/sutti-kyz.jpg?v=2", shape: "rect",
       text: "Большой прямоугольный торт «Молочная девочка»: тонкие коржи на сгущёнке и нежный сливочный крем. Классическое оформление — белый крем, кремовый бордюр и золотой топпер. Хватит на большую компанию.",
     },
     {
@@ -592,27 +606,35 @@
       text: "Мягкий бисквит со сливочным кремом-пломбиром. Сверху — композиция из свежих ягод и фруктов, белый крем и золотые акценты. Элегантный торт на день рождения и семейный праздник.",
     },
     {
-      name: "Жидек әлемі", weight: "4,5–5 кг", filling: "Молочная девочка", photo: "img/zhidek-alemi.jpg?v=2",
+      name: "Жидек әлемі", weight: "4,5–5 кг", filling: "Молочная девочка", photo: "img/zhidek-alemi.jpg?v=3", shape: "rect",
       text: "Большой торт «Молочная девочка» с нежными коржами на сгущённом молоке и сливочным кремом. По краю — свежая клубника и голубика, по бокам — кремовый бордюр. Настоящий ягодный праздник для большой компании.",
     },
     {
-      name: "Нәзік ханшайым", weight: "4,5–5 кг", filling: "Молочная девочка", photo: "img/nazik-khanshaiym.jpg?v=2",
+      name: "Нәзік ханшайым", weight: "4,5–5 кг", filling: "Молочная девочка", photo: "img/nazik-khanshaiym.jpg?v=2", shape: "rect",
       text: "Нежный торт «Молочная девочка» с тонкими коржами и лёгким сливочным кремом. Украшен розовыми орхидеями, именной надписью золотом и кремовым бордюром. Изящный выбор для юбилея или дня рождения любимой женщины.",
     },
   ];
 
   /* Формы для «Соберу сам» (эскизы) */
   const SHAPES = [
-    { name: "Круглый", msg: "круглая", svg:
+    { key: "round", name: "Круглый", msg: "круглая", svg:
       `<ellipse class="top" cx="37" cy="16" rx="30" ry="10"/><path d="M7 16v24a30 10 0 0 0 60 0V16"/><path class="dash" d="M7 28a30 10 0 0 0 60 0"/>` },
-    { name: "Квадратный", msg: "квадратная", svg:
+    { key: "square", name: "Квадратный", msg: "квадратная", svg:
       `<path class="top" d="M37 4l28 12-28 12L9 16z"/><path d="M9 16v24l28 12 28-12V16M37 28v24"/>` },
-    { name: "Прямоугольный", msg: "прямоугольная", svg:
+    { key: "rect", name: "Прямоугольный", msg: "прямоугольная", svg:
       `<path class="top" d="M4 18l26-12 40 12-26 12z"/><path d="M4 18v20l40 14 26-14V18M44 30v22"/>` },
-    { name: "Сердце", msg: "сердце", svg:
+    { key: "heart", name: "Сердце", msg: "сердце", svg:
       `<path class="top" d="M37 30C22 23 6 15 12 7c4-5 15-5 25 3 10-8 21-8 25-3 6 8-10 16-25 23z"/><path d="M8.5 13v18c4 8 18 13 28.5 21 10.5-8 24.5-13 28.5-21V13M37 30v22"/>` },
   ];
   const WEIGHTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  /* Фото торта в нужной форме: родная форма — основное фото,
+     остальные — img/shapes/<файл>-<форма>.jpg */
+  const shapePhoto = (c, key) => {
+    if (key === (c.shape || "round")) return c.photo;
+    const slug = c.photo.replace(/^img\//, "").replace(/\.jpg.*$/, "");
+    return `img/shapes/${slug}-${key}.jpg?v=1`;
+  };
 
   const waLink = text => "https://api.whatsapp.com/send?phone=" + WHATSAPP + "&text=" + encodeURIComponent(text);
   const abs = p => new URL(p, location.href).href;
@@ -684,6 +706,7 @@
   const builder = document.getElementById("builder");
   const bWeights = document.getElementById("b-weights"), bShapes = document.getElementById("b-shapes");
   const bSend = document.getElementById("b-send"), bHint = document.getElementById("b-hint");
+  const bImg = document.getElementById("b-img"), bTag = document.getElementById("b-tag");
   let bW = null, bS = null;
 
   bWeights.innerHTML = WEIGHTS.map(w =>
@@ -709,22 +732,32 @@
     bSend.setAttribute("aria-disabled", !ok);
     bHint.textContent = ok ? `Ваш торт: ${bW} кг · ${SHAPES[bS].name.toLowerCase()}`
       : bW === null && bS === null ? "Выберите вес и форму" : bW === null ? "Осталось выбрать вес" : "Осталось выбрать форму";
+    // Превью: торт в выбранной форме
+    const src = shapePhoto(cur, bS === null ? (cur.shape || "round") : SHAPES[bS].key);
+    if (!bImg.src.endsWith(src)) {
+      bImg.classList.add("swap");
+      const pre = new Image();
+      pre.onload = pre.onerror = () => { bImg.src = src; bImg.classList.remove("swap"); };
+      pre.src = src;
+    }
+    bImg.alt = `Торт «${cur.name}»` + (bS === null ? "" : `, форма: ${SHAPES[bS].msg}`);
+    bTag.textContent = bS === null ? "" : SHAPES[bS].name;
     bSend.href = ok ? waLink(
       head() +
       `⚖️ Вес: ${bW} кг\n` +
       `🔷 Форма: ${SHAPES[bS].msg}\n\n` +
-      `📷 Дизайн как на фото: ${abs(cur.photo)}`
+      `📷 Фото в выбранной форме: ${abs(shapePhoto(cur, SHAPES[bS].key))}`
     ) : "#";
   }
-  function resetBuilder() { bW = null; bS = null; updateBuilder(); }
+  function resetBuilder() { bW = null; bS = null; bImg.removeAttribute("src"); updateBuilder(); }
 
   document.getElementById("m-build").addEventListener("click", () => {
     document.getElementById("b-title").textContent = `«${cur.name}»`;
-    document.getElementById("b-sub").textContent = `Начинка: ${cur.filling.toLowerCase()} · дизайн как на фото`;
-    // «Я сам(а) скажу форму»: всё, кроме веса и формы, без фото
+    document.getElementById("b-sub").textContent = `Начинка: ${cur.filling.toLowerCase()}`;
+    // «Я сам(а) скажу форму»: всё, кроме формы, без фото; вес — по форме
     document.getElementById("b-self").href = waLink(
       head() +
-      `⚖️ Вес: \n` +
+      `⚖️ Вес: рассчитаем по выбранной форме\n` +
       `🔷 Форма: \n\n` +
       `✍️ Напишите, какую форму хотите видеть: `
     );
