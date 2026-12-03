@@ -175,7 +175,8 @@
     display:flex;align-items:center;justify-content:space-between;gap:12px;
     margin-top:20px;padding-top:16px;border-top:1px solid var(--cream-08);
   }
-  .card-sizes{font-size:12px;color:var(--cream-45);letter-spacing:.02em}
+  .card-sizes{display:flex;flex-direction:column;font-size:12px;color:var(--cream-45);letter-spacing:.02em;line-height:1.35}
+  .card-sizes b{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--cream);letter-spacing:0}
   .card-more{
     display:inline-flex;align-items:center;gap:4px;flex:none;
     font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
@@ -245,9 +246,19 @@
   .size.on{background:var(--cream);color:var(--wine);border-color:var(--cream)}
   .size.on small{color:rgba(81,11,24,.7)}
   .size:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
-  .modal-weight{margin-top:12px;font-size:14px;color:var(--cream-70)}
-  .modal-weight b{color:var(--cream);font-weight:600}
-  .modal-weight::after{content:" — точный вес обсудим при заказе";color:var(--cream-45);font-size:12px}
+  .size em{font-style:normal;font-size:11px;font-weight:600;color:var(--cream-70)}
+  .size.on em{color:var(--wine)}
+  .modal-weight{
+    display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:14px;
+    background:var(--cream-15);border:1px solid var(--cream-15);border-radius:14px;overflow:hidden;
+  }
+  .modal-weight span{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--wine-soft)}
+  .modal-weight small{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--cream-45)}
+  .modal-weight b{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.1;color:var(--cream)}
+  .modal-weight::after{
+    content:"Цена и вес примерные — точную стоимость рассчитаем при заказе";
+    grid-column:1/-1;padding:8px 14px;background:var(--wine-soft);font-size:11px;color:var(--cream-45);
+  }
   .modal-text{margin-top:16px;padding-top:16px;border-top:1px solid var(--cream-08);color:var(--cream-70);font-size:15px}
   .modal-cta{width:100%;margin-top:22px}
   @media (prefers-reduced-motion:reduce){
@@ -465,7 +476,7 @@
 <!-- Модальное окно торта -->
 <dialog class="modal" id="cake-modal" aria-labelledby="m-title">
   <div class="modal-box">
-    <button class="modal-close" type="button" aria-label="Закрыть">
+    <button class="modal-close" type="button" aria-label="Закрыть" autofocus>
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
     <div class="modal-media">
@@ -498,42 +509,44 @@
       id: "red-velvet", name: "Красный бархат", badge: "Хит",
       text: "Нежные бархатные бисквиты насыщенного красного цвета с лёгкой ноткой какао. Между коржами — сливочно-сырный крем: не приторный, с приятной кислинкой. Эффектно смотрится в разрезе на любом празднике.",
       sizes: [
-        { label: "Ø 20 см", weight: "≈ 2 кг", photo: U("1635117492718-695a17a5977a") },
-        { label: "Ø 28 см", weight: "≈ 4 кг", photo: U("1688153009623-0d9a3ba1b105"), main: true },
-        { label: "Квадрат 30×30", weight: "≈ 5 кг", photo: U("1728735887914-5a6f351577fe") },
+        { label: "Ø 20 см", weight: "≈ 2 кг", price: 22000, photo: U("1635117492718-695a17a5977a") },
+        { label: "Ø 28 см", weight: "≈ 4 кг", price: 42000, photo: U("1688153009623-0d9a3ba1b105"), main: true },
+        { label: "Квадрат 30×30", weight: "≈ 5 кг", price: 52000, photo: U("1728735887914-5a6f351577fe") },
       ],
     },
     {
       id: "medovik", name: "Медовик",
       text: "Тонкие медовые коржи, пропитанные нежным сметанным кремом, — буквально тают во рту. Торт хорошо настаивается, поэтому получается мягким и сочным. Вкус, знакомый с детства.",
       sizes: [
-        { label: "Ø 20 см", weight: "≈ 2 кг", photo: U("1725275648140-5326d32dbe21") },
-        { label: "Ø 28 см", weight: "≈ 4 кг", photo: U("1598360483081-c7d82f375ad9"), main: true },
-        { label: "Квадрат 30×30", weight: "≈ 5 кг", photo: U("1609241765483-aea980b82abb") },
+        { label: "Ø 20 см", weight: "≈ 2 кг", price: 18000, photo: U("1725275648140-5326d32dbe21") },
+        { label: "Ø 28 см", weight: "≈ 4 кг", price: 34000, photo: U("1598360483081-c7d82f375ad9"), main: true },
+        { label: "Квадрат 30×30", weight: "≈ 5 кг", price: 42000, photo: U("1609241765483-aea980b82abb") },
       ],
     },
     {
       id: "napoleon", name: "Наполеон",
       text: "Хрустящие слоёные коржи и заварной крем-пломбир. Торт пропитывается и становится нежным, а сверху — классическая слоёная крошка. Классика, которую любят все.",
       sizes: [
-        { label: "Ø 20 см", weight: "≈ 2 кг", photo: U("1624000937155-cb8a719eaf89") },
-        { label: "Ø 28 см", weight: "≈ 4 кг", photo: U("1739325652024-4b1307bcef82"), main: true },
-        { label: "Квадрат 30×30", weight: "≈ 5 кг", photo: U("1695904255931-78b11e1cb049") },
+        { label: "Ø 20 см", weight: "≈ 2 кг", price: 18000, photo: U("1624000937155-cb8a719eaf89") },
+        { label: "Ø 28 см", weight: "≈ 4 кг", price: 34000, photo: U("1739325652024-4b1307bcef82"), main: true },
+        { label: "Квадрат 30×30", weight: "≈ 5 кг", price: 42000, photo: U("1695904255931-78b11e1cb049") },
       ],
     },
     {
       id: "choco-cherry", name: "Шоколад и вишня",
       text: "Влажный шоколадный бисквит, сочная вишнёвая начинка и шоколадный крем. Глубокий вкус шоколада с приятной кислинкой вишни. Для тех, кто любит насыщенные десерты.",
       sizes: [
-        { label: "Ø 20 см", weight: "≈ 2 кг", photo: U("1779282312464-d556d852daa4") },
-        { label: "Ø 28 см", weight: "≈ 4 кг", photo: U("1624966436626-77482d9c7cc9"), main: true },
-        { label: "Квадрат 30×30", weight: "≈ 5 кг", photo: U("1595837936407-dbedcfcd0496") },
+        { label: "Ø 20 см", weight: "≈ 2 кг", price: 22000, photo: U("1779282312464-d556d852daa4") },
+        { label: "Ø 28 см", weight: "≈ 4 кг", price: 42000, photo: U("1624966436626-77482d9c7cc9"), main: true },
+        { label: "Квадрат 30×30", weight: "≈ 5 кг", price: 52000, photo: U("1595837936407-dbedcfcd0496") },
       ],
     },
   ];
 
   const waLink = text => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text);
   const img = (url, w) => url + "?auto=format&fit=crop&w=" + w + "&q=80";
+  const money = n => n.toLocaleString("ru-RU").replace(/\s/g, " ") + " ₸";
+  const sizeFull = s => s.label + (s.label.includes("см") ? "" : " см");
   const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   // Карточки тортов
@@ -550,7 +563,7 @@
         <h3 class="card-title">${esc(c.name)}</h3>
         <p class="card-text">${esc(c.text.split(". ")[0])}.</p>
         <div class="card-foot">
-          <span class="card-sizes">${c.sizes.map(s => esc(s.label.replace("Квадрат ", "▢ "))).join(" · ")}</span>
+          <span class="card-sizes"><b>от ${money(Math.min(...c.sizes.map(s => s.price)))}</b>${c.sizes.length} размера</span>
           <span class="card-more">Размеры<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
         </div>
       </div>
@@ -571,9 +584,18 @@
     pre.onload = pre.onerror = () => { mImg.src = pre.src; mImg.alt = `Торт «${cur.name}», ${s.label}`; mImg.classList.remove("swap"); };
     pre.src = img(s.photo, 1100);
     mTag.textContent = s.label;
-    mWeight.innerHTML = `Примерный вес: <b>${esc(s.weight)}</b>`;
+    mWeight.innerHTML =
+      `<span><small>Примерный вес</small><b>${esc(s.weight)}</b></span>` +
+      `<span><small>Примерная цена</small><b>≈ ${money(s.price)}</b></span>`;
     [...mSizes.children].forEach((b, k) => { b.classList.toggle("on", k === j); b.setAttribute("aria-checked", k === j); });
-    mCta.href = waLink(`Здравствуйте! Хочу обсудить торт «${cur.name}».\nРазмер: ${s.label}${s.label.includes("см") ? "" : " см"} (${s.weight})\n\nФото: ${s.photo}?w=1200`);
+    mCta.href = waLink(
+      `Здравствуйте! Хочу заказать торт.\n\n` +
+      `🎂 Торт: «${cur.name}»\n` +
+      `📏 Размер: ${sizeFull(s)}\n` +
+      `⚖️ Примерный вес: ${s.weight}\n` +
+      `💰 Примерная цена: ≈ ${money(s.price)}\n\n` +
+      `📷 Фото: ${s.photo}?w=1200`
+    );
   }
 
   function openCake(i) {
@@ -581,14 +603,14 @@
     document.getElementById("m-title").textContent = cur.name;
     document.getElementById("m-text").textContent = cur.text;
     mSizes.innerHTML = cur.sizes.map((s, j) =>
-      `<button type="button" class="size" role="radio" data-j="${j}"><span>${esc(s.label)}</span><small>${esc(s.weight)}</small></button>`
+      `<button type="button" class="size" role="radio" data-j="${j}"><span>${esc(s.label)}</span><small>${esc(s.weight)}</small><em>≈ ${money(s.price)}</em></button>`
     ).join("");
     const start = Math.max(0, cur.sizes.findIndex(s => s.main));
     mImg.removeAttribute("src");
     pickSize(start);
     modal.showModal();
     document.documentElement.classList.add("lock");
-    modal.querySelector(".modal-box").scrollTop = 0;
+    const box = modal.querySelector(".modal-box"); box.scrollTop = 0; requestAnimationFrame(() => box.scrollTop = 0);
   }
   function closeModal() {
     modal.classList.add("closing");
