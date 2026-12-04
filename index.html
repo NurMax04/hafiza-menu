@@ -219,7 +219,8 @@
     .modal-box{border-radius:22px;border-bottom:1px solid var(--cream-15);max-height:90vh}
   }
   .modal-close{
-    position:absolute;top:12px;right:12px;z-index:2;
+    position:absolute;top:12px;right:12px;z-index:5;   /* вне прокрутки — всегда на месте */
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
     width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;
     display:grid;place-items:center;
     background:rgba(64,8,18,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--cream);
@@ -291,6 +292,15 @@
   }
   .self-shape:hover{background:var(--cream);color:var(--wine);border-style:solid}
   .self-shape svg{width:17px;height:17px;flex:none}
+  .opt-note{letter-spacing:.04em;text-transform:none;font-weight:500}
+  .addons{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  .addons .pick{display:flex;align-items:center;gap:10px;min-height:50px;padding:8px 10px;border-radius:12px;text-align:left;font-size:13px}
+  .addons .pick i{flex:none;width:18px;height:18px;border-radius:6px;border:1.5px solid currentColor;display:grid;place-items:center;opacity:.85}
+  .addons .pick.on i::after{content:"";width:9px;height:5px;margin-top:-2px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+  .addons .pick span{display:flex;flex-direction:column;line-height:1.2}
+  .addons .pick small{font-size:11px;font-weight:500;opacity:.65}
+  .decor-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:6px;border-radius:12px;font-size:13px}
+  .decor-btn svg{width:18px;height:18px;flex:none}
   .mini-send{width:100%;margin-top:18px}
   .mini-send.off{opacity:.45}
   .mini-hint{margin-top:10px;text-align:center;font-size:12px;color:var(--cream-45)}
@@ -511,10 +521,10 @@
 
 <!-- Модальное окно торта -->
 <dialog class="modal" id="cake-modal" aria-labelledby="m-title">
+  <button class="modal-close" type="button" aria-label="Закрыть" autofocus>
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
   <div class="modal-box">
-    <button class="modal-close" type="button" aria-label="Закрыть" autofocus>
-      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
     <div class="modal-media"><img id="m-img" src="" alt=""></div>
     <div class="modal-body">
       <h3 class="modal-title" id="m-title"></h3>
@@ -537,10 +547,10 @@
 
 <!-- Маленькое окно «Соберу сам» -->
 <dialog class="modal mini" id="builder" aria-labelledby="b-title">
+  <button class="modal-close" type="button" aria-label="Закрыть">
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
   <div class="modal-box">
-    <button class="modal-close" type="button" aria-label="Закрыть">
-      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
     <div class="mini-body">
       <div class="mini-head">
         <div class="mini-thumb"><img id="b-img" src="" alt=""><span id="b-tag"></span></div>
@@ -553,6 +563,13 @@
 
       <div class="modal-label" id="b-wlabel">Вес</div>
       <div class="weights" id="b-weights" role="radiogroup" aria-labelledby="b-wlabel"></div>
+
+      <div class="modal-label" id="b-alabel">Добавки <span class="opt-note">· по желанию</span></div>
+      <div class="addons" id="b-addons" role="group" aria-labelledby="b-alabel"></div>
+      <button type="button" class="pick decor-btn" id="b-decor" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+        Декор на выбор
+      </button>
 
       <div class="modal-label" id="b-slabel">Форма</div>
       <div class="shapes" id="b-shapes" role="radiogroup" aria-labelledby="b-slabel"></div>
@@ -578,39 +595,39 @@
      photo — фото из папки img (ссылка на него уходит в WhatsApp). */
   const CAKES = [
     {
-      name: "Құлпынай себеті", weight: "1–1,5 кг", filling: "Молочная девочка", photo: "img/kulpynai-sebeti.jpg?v=2",
+      name: "Құлпынай себеті", weight: "1,5 кг", filling: "Молочная девочка", photo: "img/kulpynai-sebeti.jpg?v=2",
       text: "Нежные коржи «Молочная девочка» на сгущённом молоке с лёгким сливочным кремом. Сверху — щедрая корзинка из свежей клубники и белый крем с жемчужинками. Лёгкий ягодный торт для тёплого праздника.",
     },
     {
-      name: "Марс", weight: "1,5–2 кг", filling: "Пломбир", photo: "img/mars.jpg?v=2",
+      name: "Марс", weight: "2 кг", filling: "Пломбир", photo: "img/mars.jpg?v=2",
       text: "Мягкий бисквит с кремом-пломбиром — сливочный и нежный, как любимое мороженое. Сверху — серые сферы-«планеты», золотой топпер Happy Birthday и золотые акценты по низу. Стильный вариант на день рождения.",
     },
     {
-      name: "Клубника в шоколаде", weight: "1,5–2 кг", filling: "Пломбир", photo: "img/klubnika-v-shokolade.jpg?v=2",
+      name: "Клубника в шоколаде", weight: "2 кг", filling: "Пломбир", photo: "img/klubnika-v-shokolade.jpg?v=2",
       text: "Нежный бисквит с кремом-пломбиром и свежей клубникой. Сверху — ягоды, кусочки шоколада, шоколадные подтёки и кремовые розочки. Сочетание клубники и шоколада, которое нравится всем.",
     },
     {
-      name: "Гендер пати", weight: "1,5–2 кг", filling: "Пломбир", photo: "img/gender-party.jpg?v=2",
+      name: "Гендер пати", weight: "2 кг", filling: "Пломбир", photo: "img/gender-party.jpg?v=2",
       text: "Торт для гендер-пати с надписью «boy or girl» на розово-голубом фоне и нежными цветами по бокам. Внутри — мягкий бисквит с кремом-пломбиром. Милый торт, чтобы узнать главную новость вместе с близкими.",
     },
     {
-      name: "Blueberry Banana", weight: "1,5–2 кг", filling: "Бисквит", photo: "img/blueberry-banana.jpg?v=2",
+      name: "Blueberry Banana", weight: "2 кг", filling: "Бисквит", photo: "img/blueberry-banana.jpg?v=2",
       text: "Воздушный бисквит со вкусом банана и черники — нежный и в меру сладкий. Сверху — венок из свежей голубики и золотой топпер, по бокам — кремовые лепестки. Свежий ягодный вкус для тех, кто любит полегче.",
     },
     {
-      name: "Сүтті қыз", weight: "4–5 кг", filling: "Молочная девочка", photo: "img/sutti-kyz.jpg?v=2", shape: "rect",
+      name: "Сүтті қыз", weight: "5 кг", filling: "Молочная девочка", photo: "img/sutti-kyz.jpg?v=2", shape: "rect",
       text: "Большой прямоугольный торт «Молочная девочка»: тонкие коржи на сгущёнке и нежный сливочный крем. Классическое оформление — белый крем, кремовый бордюр и золотой топпер. Хватит на большую компанию.",
     },
     {
-      name: "Пломбир торт жидектермен", weight: "2,5–3 кг", filling: "Пломбир", photo: "img/plombir-zhidekter.jpg?v=2",
+      name: "Пломбир торт жидектермен", weight: "3 кг", filling: "Пломбир", photo: "img/plombir-zhidekter.jpg?v=2",
       text: "Мягкий бисквит со сливочным кремом-пломбиром. Сверху — композиция из свежих ягод и фруктов, белый крем и золотые акценты. Элегантный торт на день рождения и семейный праздник.",
     },
     {
-      name: "Жидек әлемі", weight: "4,5–5 кг", filling: "Молочная девочка", photo: "img/zhidek-alemi.jpg?v=3", shape: "rect",
+      name: "Жидек әлемі", weight: "5 кг", filling: "Молочная девочка", photo: "img/zhidek-alemi.jpg?v=3", shape: "rect",
       text: "Большой торт «Молочная девочка» с нежными коржами на сгущённом молоке и сливочным кремом. По краю — свежая клубника и голубика, по бокам — кремовый бордюр. Настоящий ягодный праздник для большой компании.",
     },
     {
-      name: "Нәзік ханшайым", weight: "4,5–5 кг", filling: "Молочная девочка", photo: "img/nazik-khanshaiym.jpg?v=2", shape: "rect",
+      name: "Нәзік ханшайым", weight: "5 кг", filling: "Молочная девочка", photo: "img/nazik-khanshaiym.jpg?v=2", shape: "rect",
       text: "Нежный торт «Молочная девочка» с тонкими коржами и лёгким сливочным кремом. Украшен розовыми орхидеями, именной надписью золотом и кремовым бордюром. Изящный выбор для юбилея или дня рождения любимой женщины.",
     },
   ];
@@ -626,7 +643,15 @@
     { key: "heart", name: "Сердце", msg: "сердце", svg:
       `<path class="top" d="M37 30C22 23 6 15 12 7c4-5 15-5 25 3 10-8 21-8 25-3 6 8-10 16-25 23z"/><path d="M8.5 13v18c4 8 18 13 28.5 21 10.5-8 24.5-13 28.5-21V13M37 30v22"/>` },
   ];
-  const WEIGHTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const WEIGHTS = [1, 2, 3, 4, 5];
+
+  /* Добавки для «Соберу сам» (можно выбрать несколько) */
+  const ADDONS = [
+    { name: "Клубника", amount: "150 г" },
+    { name: "Голубика", amount: "50 г" },
+    { name: "Шоколад, маленький", amount: "100 г" },
+    { name: "Малина", amount: "130 г" },
+  ];
 
   /* Фото торта в нужной форме: родная форма — основное фото,
      остальные — img/shapes/<файл>-<форма>.jpg */
@@ -707,7 +732,11 @@
   const bWeights = document.getElementById("b-weights"), bShapes = document.getElementById("b-shapes");
   const bSend = document.getElementById("b-send"), bHint = document.getElementById("b-hint");
   const bImg = document.getElementById("b-img"), bTag = document.getElementById("b-tag");
-  let bW = null, bS = null;
+  const bAddons = document.getElementById("b-addons"), bDecor = document.getElementById("b-decor");
+  const bSelf = document.getElementById("b-self");
+  let bW = null, bS = null, bA = new Set(), bD = false;
+  bAddons.innerHTML = ADDONS.map((a, k) =>
+    `<button type="button" class="pick" role="checkbox" aria-checked="false" data-a="${k}"><i></i><span>${esc(a.name)}<small>${esc(a.amount)}</small></span></button>`).join("");
 
   bWeights.innerHTML = WEIGHTS.map(w =>
     `<button type="button" class="pick" role="radio" aria-checked="false" data-w="${w}">${w} кг</button>`).join("");
@@ -725,13 +754,32 @@
       b.classList.toggle("on", on); b.setAttribute("aria-checked", on);
     });
   }
+  // Строки о добавках и декоре для сообщения
+  const extras = () =>
+    (bA.size ? `➕ Добавки: ${[...bA].sort().map(k => `${ADDONS[k].name.toLowerCase()} ${ADDONS[k].amount}`).join(", ")}\n` : "") +
+    (bD ? `🎀 Декор: на выбор (обсудим)\n` : "");
+
   function updateBuilder() {
     mark(bWeights, "w", bW); mark(bShapes, "s", bS);
+    bAddons.querySelectorAll(".pick").forEach(b => {
+      const on = bA.has(+b.dataset.a);
+      b.classList.toggle("on", on); b.setAttribute("aria-checked", on);
+    });
+    bDecor.classList.toggle("on", bD); bDecor.setAttribute("aria-pressed", bD);
     const ok = bW !== null && bS !== null;
     bSend.classList.toggle("off", !ok);
     bSend.setAttribute("aria-disabled", !ok);
-    bHint.textContent = ok ? `Ваш торт: ${bW} кг · ${SHAPES[bS].name.toLowerCase()}`
+    const more = (bA.size ? ` · добавки: ${bA.size}` : "") + (bD ? " · декор" : "");
+    bHint.textContent = ok ? `Ваш торт: ${bW} кг · ${SHAPES[bS].name.toLowerCase()}${more}`
       : bW === null && bS === null ? "Выберите вес и форму" : bW === null ? "Осталось выбрать вес" : "Осталось выбрать форму";
+    // «Я сам(а) скажу форму»: всё, кроме формы, без фото; вес — по форме
+    bSelf.href = waLink(
+      head() +
+      `⚖️ Вес: рассчитаем по выбранной форме\n` +
+      `🔷 Форма: \n` +
+      extras() + `\n` +
+      `✍️ Напишите, какую форму хотите видеть: `
+    );
     // Превью: торт в выбранной форме
     const src = shapePhoto(cur, bS === null ? (cur.shape || "round") : SHAPES[bS].key);
     if (!bImg.src.endsWith(src)) {
@@ -745,24 +793,23 @@
     bSend.href = ok ? waLink(
       head() +
       `⚖️ Вес: ${bW} кг\n` +
-      `🔷 Форма: ${SHAPES[bS].msg}\n\n` +
+      `🔷 Форма: ${SHAPES[bS].msg}\n` +
+      extras() + `\n` +
       `📷 Фото в выбранной форме: ${abs(shapePhoto(cur, SHAPES[bS].key))}`
     ) : "#";
   }
-  function resetBuilder() { bW = null; bS = null; bImg.removeAttribute("src"); updateBuilder(); }
+  function resetBuilder() { bW = null; bS = null; bA = new Set(); bD = false; bImg.removeAttribute("src"); updateBuilder(); }
 
   document.getElementById("m-build").addEventListener("click", () => {
     document.getElementById("b-title").textContent = `«${cur.name}»`;
     document.getElementById("b-sub").textContent = `Начинка: ${cur.filling.toLowerCase()}`;
-    // «Я сам(а) скажу форму»: всё, кроме формы, без фото; вес — по форме
-    document.getElementById("b-self").href = waLink(
-      head() +
-      `⚖️ Вес: рассчитаем по выбранной форме\n` +
-      `🔷 Форма: \n\n` +
-      `✍️ Напишите, какую форму хотите видеть: `
-    );
     openDialog(builder);
   });
+  bAddons.addEventListener("click", e => {
+    const b = e.target.closest(".pick"); if (!b) return;
+    const k = +b.dataset.a; bA.has(k) ? bA.delete(k) : bA.add(k); updateBuilder();
+  });
+  bDecor.addEventListener("click", () => { bD = !bD; updateBuilder(); });
   bWeights.addEventListener("click", e => { const b = e.target.closest(".pick"); if (b) { bW = +b.dataset.w; updateBuilder(); } });
   bShapes.addEventListener("click", e => { const b = e.target.closest(".pick"); if (b) { bS = +b.dataset.s; updateBuilder(); } });
   bSend.addEventListener("click", e => {
