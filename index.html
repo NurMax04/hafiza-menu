@@ -279,7 +279,18 @@
   .pick.on{background:var(--cream);color:var(--wine);border-color:var(--cream)}
   .pick:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
   .weights{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
-  .weights .pick{min-height:44px;border-radius:12px;font-size:13px;white-space:nowrap}
+  .weights .pick{min-height:52px;border-radius:12px;font-size:13px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+  .weights .pick small{font-size:10px;font-weight:500;opacity:.65}
+  .mini-total{
+    display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px;margin-top:18px;
+    padding:12px 14px;border-radius:14px;background:var(--wine-deep);border:1px solid var(--cream-15);
+  }
+  .mini-total span{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--cream-45)}
+  .mini-total b{font-family:var(--serif);font-size:28px;font-weight:600;line-height:1;color:var(--cream)}
+  .mini-total small{grid-column:1/-1;font-size:11px;color:var(--cream-45)}
+  .facts .facts-price{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:baseline}
+  .facts .facts-price small{grid-column:1/-1}
+  .facts .facts-price em{font-style:normal;font-size:12px;color:var(--cream-45)}
   .shapes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .shapes .pick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:14px;font-size:12px}
   .shapes svg{width:74px;height:56px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
@@ -530,7 +541,7 @@
       <h3 class="modal-title" id="m-title"></h3>
       <p class="facts" id="m-facts"></p>
       <p class="modal-text" id="m-text"></p>
-      <p class="modal-note">Вес указан примерно — стоимость уточним в&nbsp;WhatsApp.</p>
+      <p class="modal-note">Вес и цена примерные — точную стоимость подтвердим в&nbsp;WhatsApp.</p>
       <div class="modal-actions">
         <a class="btn btn-solid" id="m-cta" href="https://wa.me/77476663845" target="_blank" rel="noopener">
           <svg><use href="#i-wa"/></svg>Заказать как на фото
@@ -538,7 +549,7 @@
         <div class="or">или</div>
         <button class="btn btn-line btn-build" id="m-build" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-          Соберу сам <small>· вес и форма</small>
+          Соберу сам(а) <small>· вес и форма</small>
         </button>
       </div>
     </div>
@@ -555,7 +566,7 @@
       <div class="mini-head">
         <div class="mini-thumb"><img id="b-img" src="" alt=""><span id="b-tag"></span></div>
         <div>
-          <div class="mini-kicker">Соберу сам</div>
+          <div class="mini-kicker">Соберу сам(а)</div>
           <h3 class="mini-title" id="b-title"></h3>
           <p class="mini-sub" id="b-sub"></p>
         </div>
@@ -577,6 +588,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>
         Я сам(а) скажу форму
       </a>
+
+      <div class="mini-total" id="b-total" aria-live="polite"></div>
 
       <a class="btn btn-solid mini-send off" id="b-send" href="#" target="_blank" rel="noopener" aria-disabled="true">
         <svg><use href="#i-wa"/></svg>Отправить в WhatsApp
@@ -645,13 +658,21 @@
   ];
   const WEIGHTS = [1, 2, 3, 4, 5];
 
+  /* ====== ЦЕНЫ (тестовые) ======
+     PRICE_PER_KG — цена торта за 1 кг, price у добавки — её цена в тенге. */
+  const PRICE_PER_KG = 2000;
+
   /* Добавки для «Соберу сам» (можно выбрать несколько) */
   const ADDONS = [
-    { name: "Клубника", amount: "150 г" },
-    { name: "Голубика", amount: "50 г" },
-    { name: "Шоколад, маленький", amount: "100 г" },
-    { name: "Малина", amount: "130 г" },
+    { name: "Клубника", amount: "150 г", price: 1500 },
+    { name: "Голубика", amount: "50 г", price: 1000 },
+    { name: "Шоколад, маленький", amount: "100 г", price: 800 },
+    { name: "Малина", amount: "130 г", price: 1500 },
   ];
+
+  const money = n => n.toLocaleString("ru-RU").replace(/\s/g, " ") + " ₸";
+  const kg = w => parseFloat(String(w).replace(",", "."));   // "1,5 кг" → 1.5
+  const cakePrice = c => Math.round(kg(c.weight) * PRICE_PER_KG);
 
   /* Фото торта в нужной форме: родная форма — основное фото,
      остальные — img/shapes/<файл>-<форма>.jpg */
@@ -675,7 +696,7 @@
         <h3 class="card-title">${esc(c.name)}</h3>
         <p class="card-text">${esc(firstSentence(c.text))}</p>
         <div class="card-foot">
-          <span class="card-sizes"><b>${esc(c.weight)}</b>Начинка: ${esc(c.filling.toLowerCase())}</span>
+          <span class="card-sizes"><b>≈ ${money(cakePrice(c))}</b>${esc(c.weight)} · ${esc(c.filling.toLowerCase())}</span>
           <span class="card-more">Подробнее<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
         </div>
       </div>
@@ -709,13 +730,15 @@
     document.getElementById("m-title").textContent = cur.name;
     document.getElementById("m-facts").innerHTML =
       `<span><small>Вес</small><b>${esc(cur.weight)}</b></span>` +
-      `<span><small>Начинка</small><b>${esc(cur.filling)}</b></span>`;
+      `<span><small>Начинка</small><b>${esc(cur.filling)}</b></span>` +
+      `<span class="facts-price"><small>Цена</small><b>≈ ${money(cakePrice(cur))}</b><em>${money(PRICE_PER_KG)} за 1 кг</em></span>`;
     document.getElementById("m-text").textContent = cur.text;
     document.getElementById("m-cta").href = waLink(
       `Здравствуйте! Хочу заказать торт.\n\n` +
       `🎂 Торт: «${cur.name}»\n` +
       `🍰 Начинка: ${cur.filling.toLowerCase()}\n` +
-      `⚖️ Вес: ${cur.weight}\n\n` +
+      `⚖️ Вес: ${cur.weight}\n` +
+      `💰 Цена: ≈ ${money(cakePrice(cur))} (${money(PRICE_PER_KG)} за 1 кг)\n\n` +
       `📷 Фото: ${abs(cur.photo)}`
     );
     resetBuilder();
@@ -736,10 +759,11 @@
   const bSelf = document.getElementById("b-self");
   let bW = null, bS = null, bA = new Set(), bD = false;
   bAddons.innerHTML = ADDONS.map((a, k) =>
-    `<button type="button" class="pick" role="checkbox" aria-checked="false" data-a="${k}"><i></i><span>${esc(a.name)}<small>${esc(a.amount)}</small></span></button>`).join("");
+    `<button type="button" class="pick" role="checkbox" aria-checked="false" data-a="${k}"><i></i><span>${esc(a.name)}<small>${esc(a.amount)} · +${money(a.price)}</small></span></button>`).join("");
 
   bWeights.innerHTML = WEIGHTS.map(w =>
-    `<button type="button" class="pick" role="radio" aria-checked="false" data-w="${w}">${w} кг</button>`).join("");
+    `<button type="button" class="pick" role="radio" aria-checked="false" data-w="${w}">${w} кг<small>${money(w * PRICE_PER_KG)}</small></button>`).join("");
+  const bTotal = document.getElementById("b-total");
   bShapes.innerHTML = SHAPES.map((s, k) =>
     `<button type="button" class="pick" role="radio" aria-checked="false" data-s="${k}"><svg viewBox="0 0 74 56" aria-hidden="true">${s.svg}</svg>${s.name}</button>`).join("");
 
@@ -755,9 +779,10 @@
     });
   }
   // Строки о добавках и декоре для сообщения
+  const addonsSum = () => [...bA].reduce((s, k) => s + ADDONS[k].price, 0);
   const extras = () =>
-    (bA.size ? `➕ Добавки: ${[...bA].sort().map(k => `${ADDONS[k].name.toLowerCase()} ${ADDONS[k].amount}`).join(", ")}\n` : "") +
-    (bD ? `🎀 Декор: на выбор (обсудим)\n` : "");
+    (bA.size ? `➕ Добавки: ${[...bA].sort().map(k => `${ADDONS[k].name.toLowerCase()} ${ADDONS[k].amount} (+${money(ADDONS[k].price)})`).join(", ")}\n` : "") +
+    (bD ? `🎀 Декор: на выбор (цена по договорённости)\n` : "");
 
   function updateBuilder() {
     mark(bWeights, "w", bW); mark(bShapes, "s", bS);
@@ -777,7 +802,8 @@
       head() +
       `⚖️ Вес: рассчитаем по выбранной форме\n` +
       `🔷 Форма: \n` +
-      extras() + `\n` +
+      extras() +
+      `💰 Цена: торт — ${money(PRICE_PER_KG)} за 1 кг` + (bA.size ? `, добавки — ${money(addonsSum())}` : ``) + `\n\n` +
       `✍️ Напишите, какую форму хотите видеть: `
     );
     // Превью: торт в выбранной форме
@@ -792,11 +818,21 @@
     bTag.textContent = bS === null ? "" : SHAPES[bS].name;
     bSend.href = ok ? waLink(
       head() +
-      `⚖️ Вес: ${bW} кг\n` +
+      `⚖️ Вес: ${bW} кг — ${money(bW * PRICE_PER_KG)}\n` +
       `🔷 Форма: ${SHAPES[bS].msg}\n` +
-      extras() + `\n` +
+      extras() +
+      `💰 Итого: ≈ ${money(bW * PRICE_PER_KG + addonsSum())}` + (bD ? ` + декор` : ``) + `\n\n` +
       `📷 Фото в выбранной форме: ${abs(shapePhoto(cur, SHAPES[bS].key))}`
     ) : "#";
+    // Итого в окне
+    const add = addonsSum();
+    if (bW === null) {
+      bTotal.innerHTML = `<span>Итого</span><b>—</b><small>Выберите вес: ${money(PRICE_PER_KG)} за 1 кг` +
+        (add ? ` · добавки ${money(add)}` : ``) + `</small>`;
+    } else {
+      bTotal.innerHTML = `<span>Итого</span><b>≈ ${money(bW * PRICE_PER_KG + add)}</b><small>Торт ${bW} кг — ${money(bW * PRICE_PER_KG)}` +
+        (add ? ` · добавки — ${money(add)}` : ``) + (bD ? ` · декор — по договорённости` : ``) + `</small>`;
+    }
   }
   function resetBuilder() { bW = null; bS = null; bA = new Set(); bD = false; bImg.removeAttribute("src"); updateBuilder(); }
 
