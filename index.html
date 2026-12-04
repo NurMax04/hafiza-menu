@@ -203,6 +203,11 @@
   .modal[open] .modal-box{animation:up .32s cubic-bezier(.2,.8,.2,1)}
   .modal.closing .modal-box{animation:down .22s ease forwards}
   .modal.closing::backdrop{animation:fade .22s ease reverse forwards}
+  /* крестик появляется и исчезает вместе с окном */
+  .modal[open] .modal-close{animation:fade .32s ease}
+  .modal.closing .modal-close{animation:fade .15s ease reverse forwards}
+  /* пока поверх открыто «Соберу сам(а)», крестик окна торта прячем */
+  .modal.covered .modal-close{visibility:hidden}
   @keyframes fade{from{opacity:0}}
   @keyframes up{from{transform:translateY(40px);opacity:0}}
   @keyframes down{to{transform:translateY(40px);opacity:0}}
@@ -319,7 +324,7 @@
   @keyframes need{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
   .need-label{color:var(--cream)!important}
   @media (prefers-reduced-motion:reduce){
-    .modal[open] .modal-box,.modal.closing .modal-box,.modal::backdrop{animation:none}
+    .modal[open] .modal-box,.modal.closing .modal-box,.modal::backdrop,.modal[open] .modal-close,.modal.closing .modal-close{animation:none}
   }
 
   /* ---------- широкие карточки (клубника / бенто) ---------- */
@@ -836,7 +841,10 @@
   }
   function resetBuilder() { bW = null; bS = null; bA = new Set(); bD = false; bImg.removeAttribute("src"); updateBuilder(); }
 
+  // Крестик окна торта не виден, пока открыто «Соберу сам(а)»
+  builder.addEventListener("close", () => modal.classList.remove("covered"));
   document.getElementById("m-build").addEventListener("click", () => {
+    modal.classList.add("covered");
     document.getElementById("b-title").textContent = `«${cur.name}»`;
     document.getElementById("b-sub").textContent = `Начинка: ${cur.filling.toLowerCase()}`;
     openDialog(builder);
