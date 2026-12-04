@@ -61,9 +61,9 @@ const PRICE_PER_KG = 2000;                 // тестовая цена за 1 �
 const ADDONS = [ { name, amount: "150 г", price: 1500 }, ... ];
 const STRAW_PRICE = 500;                   // клубника в шоколаде: тестовая цена за 1 шт, ₸
 const CHOCS = [ { key: "dark"|"white"|"mix", name, msg, photo: "img/strawberry/dark.jpg?v=1" }, ... ];
-const BOXES = [ { name: "Пенал", count: 6, size: "≈ 25 × 8 см", color, dims: [W,D,H], fill, deco, price? }, ... ];
+const BOXES = [ { name: "Пенал", count: 7, size: "≈ 25 × 8 см", color, dims: [W,D,H], fill, deco, price? }, ... ];
 ```
-- Клубника: коробки в `BOXES` — по фото коробок заказчика (4 шт.), количество и размеры **примерные**.
+- Клубника: коробки в `BOXES` — по фото коробок заказчика (4 шт.), количество 7 / 14 / 21 / 28 шт (так сказал владелец), размеры **примерные**.
   Рисунок коробки — изометрический SVG из `boxArt(b, chocKey)` (`dims`/`fill`/`deco` нужны только для него).
   Цена набора: `boxPrice(b) = b.price ?? count × STRAW_PRICE`. Поштучно: белый/тёмный ±, упаковка = наименьшая коробка, куда помещается.
   Фото клубники — Unsplash, лежат в `img/strawberry/` (box / dark / white / mix).
