@@ -321,6 +321,9 @@
   .decors .pick.on i{background:var(--cream);color:var(--wine)}
   .decors .pick.on i::after{content:"";width:9px;height:5px;margin-top:-2px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)}
   .decor-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:8px;border-radius:12px;font-size:13px}
+  .decor-open .chev{margin-left:auto;font-size:14px;transition:transform .2s}
+  .decor-open{justify-content:flex-start;padding:0 14px}
+  .decor-open[aria-expanded="true"] .chev{transform:rotate(180deg)}
   .decor-btn svg{width:18px;height:18px;flex:none}
   .mini-send{width:100%;margin-top:18px}
   .mini-send.off{opacity:.45}
@@ -603,12 +606,17 @@
       <div class="modal-label" id="b-alabel">Добавки <span class="opt-note">· по желанию</span></div>
       <div class="addons" id="b-addons" role="group" aria-labelledby="b-alabel"></div>
 
-      <div class="modal-label" id="b-dlabel">Декор <span class="opt-note">· по желанию, 450 ₸ за шт</span></div>
-      <div class="decors" id="b-decors" role="group" aria-labelledby="b-dlabel"></div>
+      <button type="button" class="pick decor-btn decor-open" id="b-dopen" aria-expanded="false" aria-controls="b-dpanel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+        <span id="b-dopen-text">Декор на выбор · 450 ₸</span><b class="chev" aria-hidden="true">▾</b>
+      </button>
+      <div class="decor-panel" id="b-dpanel" hidden>
+      <div class="decors" id="b-decors" role="group" aria-label="Декор, 450 ₸ за шт"></div>
       <button type="button" class="pick decor-btn" id="b-decor" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
         Другой декор — обсудим
       </button>
+      </div>
 
       <div class="modal-label" id="b-slabel">Форма</div>
       <div class="shapes" id="b-shapes" role="radiogroup" aria-labelledby="b-slabel"></div>
@@ -821,7 +829,8 @@
   const bAddons = document.getElementById("b-addons"), bDecor = document.getElementById("b-decor");
   const bSelf = document.getElementById("b-self");
   let bW = null, bS = null, bA = new Set(), bD = false, bC = new Set();
-  const bDecors = document.getElementById("b-decors");
+  const bDecors = document.getElementById("b-decors"), bDOpen = document.getElementById("b-dopen"), bDPanel = document.getElementById("b-dpanel");
+  bDOpen.addEventListener("click", () => { const o = bDPanel.hidden; bDPanel.hidden = !o; bDOpen.setAttribute("aria-expanded", o); });
   bDecors.innerHTML = DECOR.map((d, k) =>
     `<button type="button" class="pick" role="checkbox" aria-checked="false" data-c="${k}"><img src="${d.photo}" alt="" loading="lazy"><i></i><span>${esc(d.name)}<small>+${money(DECOR_PRICE)}</small></span></button>`).join("");
   bAddons.innerHTML = ADDONS.map((a, k) =>
@@ -862,7 +871,10 @@
       const on = bC.has(+b.dataset.c);
       b.classList.toggle("on", on); b.setAttribute("aria-checked", on);
     });
-    bDecor.classList.toggle("on", bD); bDecor.setAttribute("aria-pressed", bD);
+    bDecor.classList.toggle("on", bD);
+    const dn = bC.size + (bD ? 1 : 0);
+    bDOpen.classList.toggle("on", dn > 0);
+    document.getElementById("b-dopen-text").textContent = dn ? `Декор: выбрано ${dn}` + (bC.size ? ` · ${money(bC.size * DECOR_PRICE)}` : ``) : "Декор на выбор · 450 ₸"; bDecor.setAttribute("aria-pressed", bD);
     const ok = bW !== null && bS !== null;
     bSend.classList.toggle("off", !ok);
     bSend.setAttribute("aria-disabled", !ok);
@@ -905,7 +917,7 @@
       bTotal.innerHTML = `<span>Итого</span><b>≈ ${money(bW * PRICE_PER_KG + add + dec)}</b><small>Торт ${bW} кг — ${money(bW * PRICE_PER_KG)}${tail}</small>`;
     }
   }
-  function resetBuilder() { bW = null; bS = null; bA = new Set(); bD = false; bC = new Set(); bImg.removeAttribute("src"); updateBuilder(); }
+  function resetBuilder() { bW = null; bS = null; bA = new Set(); bD = false; bC = new Set(); bDPanel.hidden = true; bDOpen.setAttribute("aria-expanded", false); bImg.removeAttribute("src"); updateBuilder(); }
 
   // Крестик окна торта не виден, пока открыто «Соберу сам(а)»
   builder.addEventListener("close", () => modal.classList.remove("covered"));
