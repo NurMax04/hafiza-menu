@@ -414,6 +414,21 @@
   .fab.show{opacity:1;transform:none;pointer-events:auto}
   .fab svg{width:28px;height:28px}
 
+  /* ---------- снег ---------- */
+  .snow{position:fixed;inset:0;width:100%;height:100%;z-index:25;pointer-events:none}
+  html.lock .snow{display:none}
+  .snow-toggle{
+    position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;
+    width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+    background:var(--wine-deep);color:var(--cream);border:1px solid var(--cream-15);
+    box-shadow:0 8px 22px -8px rgba(0,0,0,.6);opacity:.45;transition:opacity .2s,background .2s,color .2s;cursor:pointer;
+  }
+  .snow-toggle[aria-pressed="true"]{opacity:1}
+  .snow-toggle:hover{opacity:1}
+  .snow-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+  .snow-toggle[aria-pressed="false"] svg .off{display:block}
+  .snow-toggle svg .off{display:none}
+
   /* появление при прокрутке */
   .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1)}
   .reveal.in{opacity:1;transform:none}
@@ -1049,6 +1064,138 @@
     if (e.isIntersecting) links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id));
   }), { rootMargin: "-45% 0px -50% 0px" });
   document.querySelectorAll("main section").forEach(s => secIO.observe(s));
+</script>
+
+<button type="button" class="snow-toggle" id="snow-toggle" aria-pressed="false" aria-label="Снег" title="Снег: включить / выключить">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4 10.5l3-.5-1-3M20 13.5l-3 .5 1 3M4 13.5l3 .5-1 3M20 10.5l-3-.5 1-3"/><path class="off" d="M3 3l18 18" stroke-width="2.4"/></svg>
+</button>
+<script>
+/* ====== СНЕГ: падает, копится на верхних краях карточек, слетает при резком движении ======
+   Включается/выключается кнопкой слева внизу (запоминается). Стартует после загрузки страницы,
+   на паузе, когда вкладка скрыта или открыто окно. При «уменьшении движения» по умолчанию выключен. */
+(() => {
+  const KEY = "hafiza-snow", COL = 6, MAXH = 9;
+  const btn = document.getElementById("snow-toggle");
+  const saved = localStorage.getItem(KEY);
+  let on = saved ? saved === "1" : !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cv, ctx, W = 0, H = 0, flakes = [], bits = [], piles = [], raf = 0, lastY = 0, lastT = 0, started = false;
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const flake = top => ({ x: rnd(0, W), y: top ? rnd(-40, -5) : rnd(0, H), r: rnd(1, 3.2), vy: rnd(.45, 1.25), ph: rnd(0, 6.3), sw: rnd(.15, .5) });
+
+  function measure() {
+    const sy = scrollY;
+    piles = [...document.querySelectorAll(".card, .feature")].map(el => {
+      const r = el.getBoundingClientRect(), n = Math.max(2, Math.round(r.width / COL));
+      const old = piles.find(p => p.el === el);
+      return { el, x: r.left, y: r.top + sy, w: r.width, h: old && old.h.length === n ? old.h : new Float32Array(n) };
+    });
+  }
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(110, W / 5));
+    while (flakes.length < n) flakes.push(flake(false));
+    flakes.length = n;
+    measure();
+  }
+  // сдуть снег с видимых карточек
+  function shake(power) {
+    const sy = scrollY;
+    for (const p of piles) {
+      const py = p.y - sy; if (py < -20 || py > H + 20) continue;
+      for (let c = 0; c < p.h.length; c++) {
+        const h = p.h[c]; if (h < .8) continue;
+        for (let k = 0, m = Math.ceil(h / 2.5); k < m && bits.length < 500; k++)
+          bits.push({ x: p.x + c * COL + rnd(0, COL), y: py - rnd(0, h), vx: rnd(-2.6, 2.6) * power, vy: rnd(-4.2, -.8) * power, r: rnd(1, 2.4) });
+        p.h[c] = 0;
+      }
+    }
+  }
+  function frame(t) {
+    raf = requestAnimationFrame(frame);
+    const k = Math.min(3, (t - (lastT || t)) / 16.7 || 1); lastT = t;
+    const sy = scrollY, dy = sy - lastY; lastY = sy;
+    if (Math.abs(dy) / k > 40) shake(Math.min(1.6, Math.abs(dy) / k / 40));
+    if (document.documentElement.classList.contains("lock")) return;
+    ctx.clearRect(0, 0, W, H);
+    // точное положение карточек (учитывает анимацию появления и наведение)
+    const vis = [];
+    for (const p of piles) { const r = p.el.getBoundingClientRect(); if (r.top > -10 && r.top < H + 10) { p.x = r.left; p.y = r.top + sy; vis.push(p); } }
+
+    ctx.fillStyle = "rgba(255,255,255,.82)"; ctx.beginPath();
+    for (const f of flakes) {
+      f.y += f.vy * k; f.ph += .02 * k; f.x += Math.sin(f.ph) * f.sw * k;
+      if (f.y > H + 5 || f.x < -10 || f.x > W + 10) { Object.assign(f, flake(true)); continue; }
+      for (const p of vis) {
+        const py = p.y - sy;
+        if (f.x < p.x || f.x > p.x + p.w) continue;
+        const c = Math.min(p.h.length - 1, (f.x - p.x) / COL | 0), top = py - p.h[c];
+        if (f.y >= top && f.y - f.vy * k < top + 2) {
+          if (Math.random() < .55) {
+            p.h[c] = Math.min(MAXH, p.h[c] + f.r * .55);
+            if (c > 0) p.h[c - 1] = Math.min(MAXH, p.h[c - 1] + f.r * .2);
+            if (c < p.h.length - 1) p.h[c + 1] = Math.min(MAXH, p.h[c + 1] + f.r * .2);
+            Object.assign(f, flake(true));
+          }
+          break;
+        }
+      }
+      if (f.y > 0) { ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283); }
+    }
+    for (let i = bits.length - 1; i >= 0; i--) {
+      const b = bits[i]; b.vy += .18 * k; b.x += b.vx * k; b.y += b.vy * k; b.vx *= .99;
+      if (b.y > H + 10) { bits.splice(i, 1); continue; }
+      ctx.moveTo(b.x + b.r, b.y); ctx.arc(b.x, b.y, b.r, 0, 6.283);
+    }
+    ctx.fill();
+
+    // сугробы на верхних краях
+    ctx.fillStyle = "rgba(255,255,255,.93)";
+    for (const p of vis) {
+      const py = p.y - sy, n = p.h.length, step = p.w / n;
+      ctx.beginPath(); ctx.moveTo(p.x, py);
+      for (let c = 0; c < n; c++) {
+        const edge = Math.min(c + .5, n - c - .5) * step * .9;          // к углам сугроб тоньше
+        ctx.lineTo(p.x + (c + .5) * step, py - Math.min(p.h[c], edge));
+      }
+      ctx.lineTo(p.x + p.w, py); ctx.closePath(); ctx.fill();
+    }
+  }
+  function onMotion(e) {
+    const a = e.acceleration; if (!a) return;
+    const m = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+    if (m > 13) shake(Math.min(1.8, m / 13));
+  }
+  function start() {
+    if (!started) {
+      started = true;
+      cv = document.createElement("canvas"); cv.className = "snow"; cv.setAttribute("aria-hidden", "true");
+      document.body.appendChild(cv); ctx = cv.getContext("2d");
+      addEventListener("resize", () => cv && size());
+      new ResizeObserver(() => on && measure()).observe(document.body);
+      document.addEventListener("visibilitychange", () => { if (!on) return; if (document.hidden) stop(true); else run(); });
+    }
+    size(); run();
+  }
+  function run() { if (raf) return; lastT = 0; lastY = scrollY; cv.hidden = false; addEventListener("devicemotion", onMotion); raf = requestAnimationFrame(frame); }
+  function stop(keep) {
+    cancelAnimationFrame(raf); raf = 0; removeEventListener("devicemotion", onMotion);
+    if (!keep && cv) { ctx.clearRect(0, 0, W, H); cv.hidden = true; bits = []; piles.forEach(p => p.h.fill(0)); }
+  }
+  function set(v) {
+    on = v; btn.setAttribute("aria-pressed", v); btn.setAttribute("aria-label", v ? "Выключить снег" : "Включить снег");
+    localStorage.setItem(KEY, v ? "1" : "0");
+    v ? start() : stop(false);
+  }
+  btn.addEventListener("click", () => set(!on));
+  btn.setAttribute("aria-pressed", on); btn.setAttribute("aria-label", on ? "Выключить снег" : "Включить снег");
+  // старт после загрузки и в свободное время — чтобы не мешать скорости сайта
+  const later = () => (window.requestIdleCallback || setTimeout)(() => on && start(), { timeout: 2500 });
+  document.readyState === "complete" ? later() : addEventListener("load", later);
+})();
 </script>
 </body>
 </html>
