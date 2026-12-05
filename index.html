@@ -896,7 +896,6 @@
 
   /* ---------- Клубника в шоколаде ---------- */
   // Готовые сеты
-  const setName = s => s.kicker === "Сет" ? s.name : `${s.kicker} «${s.name}»`;
   document.getElementById("st-sets").innerHTML = SETS.map(s => `
     <article class="set-card reveal">
       <div class="set-media"><img src="${esc(s.photo)}" alt="Сет «${esc(s.name)}»: ${esc(s.items)}" loading="lazy"></div>
@@ -908,13 +907,7 @@
         <div class="set-foot">
           <span class="set-price">${money(s.price)}</span>
           <a class="btn btn-solid" target="_blank" rel="noopener" href="${waLink(
-            `Здравствуйте! Хочу заказать клубнику в шоколаде.\n\n` +
-            `🍓 Сет: «${setName(s)}»\n` +
-            `📦 Состав: ${s.items}\n` +
-            `🍫 Шоколад: белый и тёмный пополам\n` +
-            `🎁 Упаковка и пакеты, оформление на высшем уровне\n` +
-            `💰 Цена: ${money(s.price)}\n\n` +
-            `📷 Фото: ${abs(s.photo)}`)}"><svg><use href="#i-wa"/></svg>Заказать</a>
+            `Здравствуйте! Хочу заказать сет «${s.name}» (клубника в шоколаде).`)}"><svg><use href="#i-wa"/></svg>Заказать</a>
         </div>
       </div>
     </article>`).join("");
