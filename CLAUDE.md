@@ -11,7 +11,7 @@
 - **Живой сайт:** https://nurmax04.github.io/hafiza-menu/
 - **Репозиторий:** https://github.com/NurMax04/hafiza-menu (ветка `main`, GitHub Pages из корня)
 - **Заказчик:** друг владельца репозитория, сайт делается бесплатно.
-- **WhatsApp цеха:** +7 747 666 38 45 → в коде `77476663845`.
+- **WhatsApp цеха:** +7 706 642 99 03 → в коде `77066429903`.
 
 ## Правила работы (обязательно)
 1. **Каждое изменение — сразу commit + push в `main`**, без вопросов. Потом дождаться сборки Pages:
@@ -56,7 +56,7 @@
 
 **Данные в скрипте (менять тут):**
 ```js
-const WHATSAPP = "77476663845";            // только цифры, с кодом страны
+const WHATSAPP = "77066429903";            // только цифры, с кодом страны
 const CAKES = [ { name, weight: "2 кг", filling, photo: "img/mars.jpg?v=2", shape?: "rect", text }, ... ];
 const SHAPES = [ { key: "round"|"square"|"rect"|"heart", name, msg, svg }, ... ];  // эскизы форм
 const WEIGHTS = [1, 2, 3, 4, 5];
