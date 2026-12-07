@@ -373,6 +373,9 @@
   .set-card .feature-list li{font-size:13px;color:var(--cream-70)}
   .set-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--cream-08)}
   .set-price{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1}
+  .set-prices{display:flex;flex-direction:column;gap:4px}
+  .set-old{font-size:14px;color:var(--cream-45);text-decoration:line-through}
+  .set-badge{position:absolute;top:12px;left:12px;z-index:1;background:var(--cream);color:var(--wine);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border-radius:999px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
   .set-foot .btn{min-height:46px;padding:0 18px;font-size:11px}
   .st-head{max-width:980px;margin:56px auto 16px;text-align:center}
   .st-kicker{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--cream-45)}
@@ -501,7 +504,7 @@
     <div class="wrap">
       <div class="sec-head reveal">
         <h2 class="sec-title">Клубника в&nbsp;шоколаде</h2>
-        <p class="sec-sub">Готовые сеты в&nbsp;подарочной упаковке&nbsp;— клубника в&nbsp;белом и&nbsp;тёмном шоколаде пополам. Или поштучно&nbsp;— сколько нужно.</p>
+        <p class="sec-sub">Готовые сеты в&nbsp;подарочной упаковке&nbsp;— клубника в&nbsp;белом и&nbsp;тёмном шоколаде пополам. Или поштучно&nbsp;— сколько нужно.<br><strong>Используем только бельгийский шоколад&nbsp;— 100%.</strong></p>
         <div class="ornament"><svg viewBox="0 0 200 140"><use href="#i-lotus-sm"/></svg></div>
       </div>
 
@@ -777,7 +780,8 @@
     { kicker: "Сет", name: "Mix mini",     price: 6600,  items: "9 шт клубники",                           photo: "img/strawberry/set-mix-mini.jpg?v=4" },
     { kicker: "Сет", name: "Любовь",       price: 8490,  items: "12 шт клубники",                          photo: "img/strawberry/set-lyubov.jpg?v=3" },
   ];
-  const SET_INCLUDES = ["Белый и тёмный шоколад пополам", "Упаковка и пакеты", "Оформление на высшем уровне"];
+  const SET_DISCOUNT = 1000;  // акция: минус от цены каждого сета (0 — без акции)
+  const SET_INCLUDES = ["Бельгийский шоколад 100%: белый и тёмный пополам", "Упаковка и пакеты", "Оформление на высшем уровне"];
   const PIECES = [
     { key: "dark",  name: "Тёмный", price: 450, photo: "img/strawberry/dark.jpg?v=1" },
     { key: "white", name: "Белый",  price: 460, photo: "img/strawberry/white.jpg?v=1" },
@@ -994,14 +998,14 @@
   // Готовые сеты
   document.getElementById("st-sets").innerHTML = SETS.map(s => `
     <article class="set-card reveal">
-      <div class="set-media"><img src="${esc(s.photo)}" alt="Сет «${esc(s.name)}»: ${esc(s.items)}" loading="lazy"></div>
+      <div class="set-media">${SET_DISCOUNT ? `<span class="set-badge">Акция −${money(SET_DISCOUNT)}</span>` : ""}<img src="${esc(s.photo)}" alt="Сет «${esc(s.name)}»: ${esc(s.items)}" loading="lazy"></div>
       <div class="set-body">
         <div class="set-kicker">${esc(s.kicker)}</div>
         <h3 class="set-name">${esc(s.name)}</h3>
         <p class="set-items">${esc(s.items)}</p>
         <ul class="feature-list">${SET_INCLUDES.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
         <div class="set-foot">
-          <span class="set-price">${money(s.price)}</span>
+          <div class="set-prices">${SET_DISCOUNT ? `<span class="set-old">${money(s.price)}</span>` : ""}<span class="set-price">${money(s.price - SET_DISCOUNT)}</span></div>
           <a class="btn btn-solid" target="_blank" rel="noopener" href="${waLink(
             `Здравствуйте! Хочу заказать сет «${s.name}» (клубника в шоколаде).`)}"><svg><use href="#i-wa"/></svg>Заказать</a>
         </div>

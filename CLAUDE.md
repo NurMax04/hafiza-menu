@@ -66,6 +66,7 @@ const DECOR_PRICE = 450;                  // цена любого декора 
 const DECOR = [ { name: "Топпер «…»", photo: "img/decor/….jpg?v=1" }, ... ];  // топперы и свечи, фото 800×600
 // клубника в шоколаде — цены НАСТОЯЩИЕ (от заказчика)
 const SETS = [ { kicker: "Сет", name: "Киндер", price: 4690, items: "6 шт клубники", photo: "img/strawberry/set-kinder.jpg?v=1" }, ... ];
+const SET_DISCOUNT = 1000;                // акция на сеты: минус от цены (0 — без акции)
 const SET_INCLUDES = ["Белый и тёмный шоколад пополам", "Упаковка и пакеты", "Оформление на высшем уровне"];
 const PIECES = [ { key: "dark", name: "Тёмный", price: 450, photo }, { key: "white", name: "Белый", price: 460, photo } ];
 ```
