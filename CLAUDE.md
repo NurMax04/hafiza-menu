@@ -57,10 +57,10 @@
 **Данные в скрипте (менять тут):**
 ```js
 const WHATSAPP = "77066429903";            // только цифры, с кодом страны
-const CAKES = [ { name, weight: "2 кг", filling, photo: "img/mars.jpg?v=2", shape?: "rect", text }, ... ];
+const CAKES = [ { name, weight: "2 кг", filling, photo: "img/mars.jpg?v=3", prices: [8540,13380,18820,24360,29200], shape?: "rect", text }, ... ];  // prices — РЕАЛЬНЫЕ цены за 1,2,3,4,5 кг
 const SHAPES = [ { key: "round"|"square"|"rect"|"heart", name, msg, svg }, ... ];  // эскизы форм
 const WEIGHTS = [1, 2, 3, 4, 5];
-const PRICE_PER_KG = 2000;                 // тестовая цена за 1 кг, ₸
+// PRICE_PER_KG убрана: у каждого торта свой массив prices[1..5 кг] (реальные цены)
 const ADDONS = [ { name, amount: "150 г", price: 1500 }, ... ];
 const DECOR_PRICE = 450;                  // цена любого декора — НАСТОЯЩАЯ (от заказчика)
 const DECOR = [ { name: "Топпер «…»", photo: "img/decor/….jpg?v=1" }, ... ];  // топперы и свечи, фото 800×600
@@ -75,7 +75,7 @@ const PIECES = [ { key: "dark", name: "Тёмный", price: 450, photo }, { key
   Фото сетов — ChatGPT по фото коробок заказчика (строго проверять число ягод: ChatGPT часто ошибается на 1–2), дополнены до квадрата 1000×1000 фоном без обрезки. Поштучно — `dark.jpg` / `white.jpg` (Unsplash).
   «Поштучно» — простой вариант: ± тёмных и белых, итог = сумма по цене каждой.
 - `shape` у торта — его «родная» форма (по умолчанию `round`); для неё берётся основное фото, для остальных — `shapePhoto(c, key)` → `img/shapes/<имя-файла>-<key>.jpg?v=1`.
-- Цена торта: `cakePrice(c) = kg(weight) × PRICE_PER_KG`. Формат денег: `money(n)` → «4 000 ₸».
+- Цена торта: `priceFor(c, w) = c.prices[w-1]` (w — вес 1..5 кг), `cakeFrom(c) = c.prices[0]` (цена «от», 1 кг). Карточка и окно показывают «от {1 кг}», в окне — таблица «Цена по весу» (1–5 кг), в конструкторе и сообщениях — цена за выбранный вес. Формат денег: `money(n)` → «4 000 ₸».
 - Ссылка WhatsApp: `waLink(text)` → `https://api.whatsapp.com/send?phone=…&text=…`.
   **Не использовать `wa.me/?text=`** — при переадресации ломаются эмодзи (приходят «�»).
 - `?v=N` в путях к фото — сброс кэша браузера/Pages. Заменили картинку → увеличьте номер.

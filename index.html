@@ -249,6 +249,11 @@
   .facts span{display:flex;flex-direction:column;gap:3px;padding:12px 14px;background:var(--wine-soft)}
   .facts small{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--cream-45)}
   .facts b{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.15;color:var(--cream)}
+  .price-rows{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;padding:12px 14px;background:var(--wine-soft);border:1px solid var(--cream-15);border-radius:12px}
+  .price-rows .pr-title{grid-column:1/-1;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--cream-45);margin-bottom:2px}
+  .price-rows .pr-row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+  .price-rows .pr-row em{font-style:normal;color:var(--cream-70)}
+  .price-rows .pr-row b{font-family:var(--serif);font-weight:600;color:var(--cream)}
   .modal-text{margin-top:16px;color:var(--cream-70);font-size:15px}
   .modal-note{margin-top:10px;font-size:11px;color:var(--cream-45)}
   .modal-actions{display:flex;flex-direction:column;gap:10px;margin-top:22px}
@@ -614,8 +619,9 @@
     <div class="modal-body">
       <h3 class="modal-title" id="m-title"></h3>
       <p class="facts" id="m-facts"></p>
+      <div class="price-rows" id="m-prices"></div>
       <p class="modal-text" id="m-text"></p>
-      <p class="modal-note">Вес и цена примерные — точную стоимость подтвердим в&nbsp;WhatsApp.</p>
+      <p class="modal-note">Цена зависит от веса — точную стоимость подтвердим в&nbsp;WhatsApp.</p>
       <div class="modal-actions">
         <a class="btn btn-solid" id="m-cta" href="https://wa.me/77066429903" target="_blank" rel="noopener">
           <svg><use href="#i-wa"/></svg>Заказать как на фото
@@ -690,43 +696,43 @@
      photo — фото из папки img (ссылка на него уходит в WhatsApp). */
   const CAKES = [
     {
-      name: "Құлпынай себеті", weight: "1,5 кг", filling: "Молочная девочка", photo: "img/kulpynai-sebeti.jpg?v=3",
+      name: "Құлпынай себеті", weight: "1,5 кг", filling: "Молочная девочка", photo: "img/kulpynai-sebeti.jpg?v=3", prices: [8720,14340,20410,27180,34200],
       text: "Нежные коржи «Молочная девочка» на сгущённом молоке с лёгким сливочным кремом. Сверху — щедрая корзинка из свежей клубники и белый крем с жемчужинками. Лёгкий ягодный торт для тёплого праздника.",
     },
     {
-      name: "Марс", weight: "2 кг", filling: "Пломбир", photo: "img/mars.jpg?v=3",
+      name: "Марс", weight: "2 кг", filling: "Пломбир", photo: "img/mars.jpg?v=3", prices: [8540,13380,18820,24360,29200],
       text: "Мягкий бисквит с кремом-пломбиром — сливочный и нежный, как любимое мороженое. Сверху — серые сферы-«планеты», золотой топпер Happy Birthday и золотые акценты по низу. Стильный вариант на день рождения.",
     },
     {
-      name: "Клубника в шоколаде", weight: "2 кг", filling: "Пломбир", photo: "img/klubnika-v-shokolade.jpg?v=3",
+      name: "Клубника в шоколаде", weight: "2 кг", filling: "Пломбир", photo: "img/klubnika-v-shokolade.jpg?v=3", prices: [9840,15780,20320,27960,32500],
       text: "Нежный бисквит с кремом-пломбиром и свежей клубникой. Сверху — ягоды, кусочки шоколада, шоколадные подтёки и кремовые розочки. Сочетание клубники и шоколада, которое нравится всем.",
     },
     {
-      name: "Гендер пати", weight: "2 кг", filling: "Пломбир", photo: "img/gender-party.jpg?v=3",
+      name: "Гендер пати", weight: "2 кг", filling: "Пломбир", photo: "img/gender-party.jpg?v=3", prices: [7620,12040,18460,22080,27400],
       text: "Торт для гендер-пати с надписью «boy or girl» на розово-голубом фоне и нежными цветами по бокам. Внутри — мягкий бисквит с кремом-пломбиром. Милый торт, чтобы узнать главную новость вместе с близкими.",
     },
     {
-      name: "Blueberry Banana", weight: "2 кг", filling: "Бисквит", photo: "img/blueberry-banana.jpg?v=3",
+      name: "Blueberry Banana", weight: "2 кг", filling: "Бисквит", photo: "img/blueberry-banana.jpg?v=3", prices: [10840,16280,21720,31760,38600],
       text: "Воздушный бисквит со вкусом банана и черники — нежный и в меру сладкий. Сверху — венок из свежей голубики и золотой топпер, по бокам — кремовые лепестки. Свежий ягодный вкус для тех, кто любит полегче.",
     },
     {
-      name: "Сүтті қыз", weight: "5 кг", filling: "Молочная девочка", photo: "img/sutti-kyz.jpg?v=3", shape: "rect",
+      name: "Сүтті қыз", weight: "5 кг", filling: "Молочная девочка", photo: "img/sutti-kyz.jpg?v=3", prices: [8620,13040,17460,21880,27200], shape: "rect",
       text: "Большой прямоугольный торт «Молочная девочка»: тонкие коржи на сгущёнке и нежный сливочный крем. Классическое оформление — белый крем, кремовый бордюр и золотой топпер. Хватит на большую компанию.",
     },
     {
-      name: "Пломбир торт жидектермен", weight: "3 кг", filling: "Пломбир", photo: "img/plombir-zhidekter.jpg?v=3",
+      name: "Пломбир торт жидектермен", weight: "3 кг", filling: "Пломбир", photo: "img/plombir-zhidekter.jpg?v=3", prices: [9240,14080,18920,23760,30400],
       text: "Мягкий бисквит со сливочным кремом-пломбиром. Сверху — композиция из свежих ягод и фруктов, белый крем и золотые акценты. Элегантный торт на день рождения и семейный праздник.",
     },
     {
-      name: "Жидек әлемі", weight: "5 кг", filling: "Молочная девочка", photo: "img/zhidek-alemi.jpg?v=4", shape: "rect",
+      name: "Жидек әлемі", weight: "5 кг", filling: "Молочная девочка", photo: "img/zhidek-alemi.jpg?v=4", prices: [9220,14840,20400,27780,34800], shape: "rect",
       text: "Большой торт «Молочная девочка» с нежными коржами на сгущённом молоке и сливочным кремом. По краю — свежая клубника и голубика, по бокам — кремовый бордюр. Настоящий ягодный праздник для большой компании.",
     },
     {
-      name: "Нәзік ханшайым", weight: "5 кг", filling: "Молочная девочка", photo: "img/nazik-khanshaiym.jpg?v=3", shape: "rect",
+      name: "Нәзік ханшайым", weight: "5 кг", filling: "Молочная девочка", photo: "img/nazik-khanshaiym.jpg?v=3", prices: [8620,13740,17860,23680,29000], shape: "rect",
       text: "Нежный торт «Молочная девочка» с тонкими коржами и лёгким сливочным кремом. Украшен розовыми орхидеями, именной надписью золотом и кремовым бордюром. Изящный выбор для юбилея или дня рождения любимой женщины.",
     },
     {
-      name: "Қара інжу", weight: "1,5 кг", filling: "Бисквит", photo: "img/kara-inzhu.jpg?v=2",
+      name: "Қара інжу", weight: "1,5 кг", filling: "Бисквит", photo: "img/kara-inzhu.jpg?v=2", prices: [8040,12880,18170,24360,29200],
       text: "Мягкий бисквит в белом креме — строгий и элегантный торт в чёрно-белом стиле. По краю — золотые хлопья, сверху — золотой топпер с надписью и белые жемчужинки, вокруг — чёрная атласная лента с бантом. Стильный вариант для дня рождения и юбилея.",
     },
   ];
@@ -744,9 +750,8 @@
   ];
   const WEIGHTS = [1, 2, 3, 4, 5];
 
-  /* ====== ЦЕНЫ (тестовые) ======
-     PRICE_PER_KG — цена торта за 1 кг, price у добавки — её цена в тенге. */
-  const PRICE_PER_KG = 2000;
+  /* ====== ЦЕНЫ ТОРТОВ (реальные, от заказчика) ======
+     У каждого торта prices: [цена за 1, 2, 3, 4, 5 кг]. price у добавки — её цена в тенге. */
 
   /* Добавки для «Соберу сам» (можно выбрать несколько) */
   const ADDONS = [
@@ -788,7 +793,9 @@
 
   const money = n => n.toLocaleString("ru-RU").replace(/\s/g, " ") + " ₸";
   const kg = w => parseFloat(String(w).replace(",", "."));   // "1,5 кг" → 1.5
-  const cakePrice = c => Math.round(kg(c.weight) * PRICE_PER_KG);
+  const priceFor = (c, w) => c.prices[Math.max(1, Math.min(5, Math.round(w))) - 1];  // цена за w кг
+  const cakeFrom = c => c.prices[0];                                                 // стартовая цена (1 кг)
+  const priceList = c => WEIGHTS.map(w => `${w} кг — ${money(priceFor(c, w))}`);
 
   /* Фото торта в нужной форме: родная форма — основное фото,
      остальные — img/shapes/<файл>-<форма>.jpg */
@@ -812,7 +819,7 @@
         <h3 class="card-title">${esc(c.name)}</h3>
         <p class="card-text">${esc(firstSentence(c.text))}</p>
         <div class="card-foot">
-          <span class="card-sizes"><b>≈ ${money(cakePrice(c))}</b>${esc(c.weight)} · ${esc(c.filling.toLowerCase())}</span>
+          <span class="card-sizes"><b>от ${money(cakeFrom(c))}</b>1–5 кг · ${esc(c.filling.toLowerCase())}</span>
           <span class="card-more">Подробнее<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
         </div>
       </div>
@@ -845,16 +852,19 @@
     mImg.src = cur.photo; mImg.alt = `Торт «${cur.name}»`;
     document.getElementById("m-title").textContent = cur.name;
     document.getElementById("m-facts").innerHTML =
-      `<span><small>Вес</small><b>${esc(cur.weight)}</b></span>` +
+      `<span><small>Размер</small><b>1–5 кг</b></span>` +
       `<span><small>Начинка</small><b>${esc(cur.filling)}</b></span>` +
-      `<span class="facts-price"><small>Цена</small><b>≈ ${money(cakePrice(cur))}</b><em>${money(PRICE_PER_KG)} за 1 кг</em></span>`;
+      `<span class="facts-price"><small>Цена</small><b>от ${money(cakeFrom(cur))}</b><em>за 1 кг</em></span>`;
+    document.getElementById("m-prices").innerHTML =
+      `<span class="pr-title">Цена по весу</span>` +
+      WEIGHTS.map(w => `<span class="pr-row"><em>${w} кг</em><b>${money(priceFor(cur, w))}</b></span>`).join("");
     document.getElementById("m-text").textContent = cur.text;
     document.getElementById("m-cta").href = waLink(
       `Здравствуйте! Хочу заказать торт.\n\n` +
       `🎂 Торт: «${cur.name}»\n` +
       `🍰 Начинка: ${cur.filling.toLowerCase()}\n` +
-      `⚖️ Вес: ${cur.weight}\n` +
-      `💰 Цена: ≈ ${money(cakePrice(cur))} (${money(PRICE_PER_KG)} за 1 кг)\n\n` +
+      `💰 Цена по весу:\n${priceList(cur).join("\n")}\n\n` +
+      `✍️ Напишите, какой вес хотите.\n\n` +
       `📷 Фото: ${abs(cur.photo)}`
     );
     resetBuilder();
@@ -881,8 +891,8 @@
   bAddons.innerHTML = ADDONS.map((a, k) =>
     `<button type="button" class="pick" role="checkbox" aria-checked="false" data-a="${k}"><i></i><span>${esc(a.name)}<small>${esc(a.amount)} · +${money(a.price)}</small></span></button>`).join("");
 
-  bWeights.innerHTML = WEIGHTS.map(w =>
-    `<button type="button" class="pick" role="radio" aria-checked="false" data-w="${w}">${w} кг<small>${money(w * PRICE_PER_KG)}</small></button>`).join("");
+  const renderWeights = () => { bWeights.innerHTML = WEIGHTS.map(w =>
+    `<button type="button" class="pick" role="radio" aria-checked="false" data-w="${w}">${w} кг<small>${money(priceFor(cur, w))}</small></button>`).join(""); };
   const bTotal = document.getElementById("b-total");
   bShapes.innerHTML = SHAPES.map((s, k) =>
     `<button type="button" class="pick" role="radio" aria-checked="false" data-s="${k}"><svg viewBox="0 0 74 56" aria-hidden="true">${s.svg}</svg>${s.name}</button>`).join("");
@@ -932,7 +942,7 @@
       `⚖️ Вес: рассчитаем по выбранной форме\n` +
       `🔷 Форма: \n` +
       extras() +
-      `💰 Цена: торт — ${money(PRICE_PER_KG)} за 1 кг` + (bA.size || bC.size ? `, добавки и декор — ${money(addonsSum())}` : ``) + `\n\n` +
+      `💰 Цена: торт — от ${money(cakeFrom(cur))} (1 кг)` + (bA.size || bC.size ? `, добавки и декор — ${money(addonsSum())}` : ``) + `\n\n` +
       `✍️ Напишите, какую форму хотите видеть: `
     );
     // Превью: торт в выбранной форме
@@ -947,22 +957,22 @@
     bTag.textContent = bS === null ? "" : SHAPES[bS].name;
     bSend.href = ok ? waLink(
       head() +
-      `⚖️ Вес: ${bW} кг — ${money(bW * PRICE_PER_KG)}\n` +
+      `⚖️ Вес: ${bW} кг — ${money(priceFor(cur, bW))}\n` +
       `🔷 Форма: ${SHAPES[bS].msg}\n` +
       extras() +
-      `💰 Итого: ≈ ${money(bW * PRICE_PER_KG + addonsSum())}` + (bD ? ` + другой декор` : ``) + `\n\n` +
+      `💰 Итого: ≈ ${money(priceFor(cur, bW) + addonsSum())}` + (bD ? ` + другой декор` : ``) + `\n\n` +
       `📷 Фото в выбранной форме: ${abs(shapePhoto(cur, SHAPES[bS].key))}`
     ) : "#";
     // Итого в окне
     const add = onlyAddons(), dec = bC.size * DECOR_PRICE;
     const tail = (add ? ` · добавки — ${money(add)}` : ``) + (dec ? ` · декор — ${money(dec)}` : ``) + (bD ? ` · другой декор — по договорённости` : ``);
     if (bW === null) {
-      bTotal.innerHTML = `<span>Итого</span><b>—</b><small>Выберите вес: ${money(PRICE_PER_KG)} за 1 кг${tail}</small>`;
+      bTotal.innerHTML = `<span>Итого</span><b>—</b><small>Выберите вес: от ${money(cakeFrom(cur))} (1 кг)${tail}</small>`;
     } else {
-      bTotal.innerHTML = `<span>Итого</span><b>≈ ${money(bW * PRICE_PER_KG + add + dec)}</b><small>Торт ${bW} кг — ${money(bW * PRICE_PER_KG)}${tail}</small>`;
+      bTotal.innerHTML = `<span>Итого</span><b>≈ ${money(priceFor(cur, bW) + add + dec)}</b><small>Торт ${bW} кг — ${money(priceFor(cur, bW))}${tail}</small>`;
     }
   }
-  function resetBuilder() { bW = null; bS = null; bA = new Set(); bD = false; bC = new Set(); bDPanel.hidden = true; bDOpen.setAttribute("aria-expanded", false); bImg.removeAttribute("src"); updateBuilder(); }
+  function resetBuilder() { bW = null; bS = null; bA = new Set(); bD = false; bC = new Set(); bDPanel.hidden = true; bDOpen.setAttribute("aria-expanded", false); bImg.removeAttribute("src"); renderWeights(); updateBuilder(); }
 
   // Крестик окна торта не виден, пока открыто «Соберу сам(а)»
   builder.addEventListener("close", () => modal.classList.remove("covered"));
