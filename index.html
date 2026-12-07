@@ -181,6 +181,11 @@
   }
   .card-sizes{display:flex;flex-direction:column;font-size:12px;color:var(--cream-45);letter-spacing:.02em;line-height:1.35}
   .card-sizes b{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--cream);letter-spacing:0}
+  .card-sizes .old{display:inline}
+  .card-sizes s{text-decoration:line-through;margin-right:4px}
+  .card-badge{position:absolute;top:10px;left:10px;z-index:1;background:var(--cream);color:var(--wine);font-size:10px;font-weight:700;letter-spacing:.06em;padding:5px 9px;border-radius:999px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+  .facts .facts-price s{color:var(--cream-45);text-decoration:line-through}
+  .modal-label.sub{margin-top:14px}
   .card-more{
     display:inline-flex;align-items:center;gap:4px;flex:none;
     font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
@@ -619,9 +624,8 @@
     <div class="modal-body">
       <h3 class="modal-title" id="m-title"></h3>
       <p class="facts" id="m-facts"></p>
-      <div class="price-rows" id="m-prices"></div>
       <p class="modal-text" id="m-text"></p>
-      <p class="modal-note">Цена зависит от веса — точную стоимость подтвердим в&nbsp;WhatsApp.</p>
+      <p class="modal-note">Цена со скидкой 20%. Другой вес и точную стоимость подтвердим в&nbsp;WhatsApp.</p>
       <div class="modal-actions">
         <a class="btn btn-solid" id="m-cta" href="https://wa.me/77066429903" target="_blank" rel="noopener">
           <svg><use href="#i-wa"/></svg>Заказать как на фото
@@ -660,10 +664,13 @@
 
       <button type="button" class="pick decor-btn decor-open" id="b-dopen" aria-expanded="false" aria-controls="b-dpanel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
-        <span id="b-dopen-text">Декор на выбор · 450 ₸</span><b class="chev" aria-hidden="true">▾</b>
+        <span id="b-dopen-text">Надпись и свечи · бесплатно</span><b class="chev" aria-hidden="true">▾</b>
       </button>
       <div class="decor-panel" id="b-dpanel" hidden>
-      <div class="decors" id="b-decors" role="group" aria-label="Декор, 450 ₸ за шт"></div>
+      <div class="modal-label sub" id="b-tlabel">Надпись <span class="opt-note">· бесплатно, 1 на выбор</span></div>
+      <div class="decors" id="b-toppers" role="radiogroup" aria-labelledby="b-tlabel"></div>
+      <div class="modal-label sub" id="b-clabel">Свечи <span class="opt-note">· бесплатно, 1 на выбор</span></div>
+      <div class="decors" id="b-candles" role="radiogroup" aria-labelledby="b-clabel"></div>
       <button type="button" class="pick decor-btn" id="b-decor" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
         Другой декор — обсудим
@@ -761,13 +768,14 @@
     { name: "Малина", amount: "130 г", price: 1500 },
   ];
 
-  /* Декор для «Соберу сам» (цена от заказчика: 450 ₸ за любой; можно выбрать несколько) */
-  const DECOR_PRICE = 450;
-  const DECOR = [
+  /* Декор для «Соберу сам» — БЕСПЛАТНО. Клиент выбирает 1 надпись (топпер) и 1 набор свечей. */
+  const TOPPERS = [
     { name: "Топпер «Жаңа жылыңызбен!»",             photo: "img/decor/zhana-zhyl.jpg?v=3" },
     { name: "Топпер «Туған күніңізбен»",             photo: "img/decor/tugan-kun.jpg?v=3" },
     { name: "Топпер «Сүйікті анашыма»",              photo: "img/decor/anashyma.jpg?v=3" },
     { name: "Топпер «Туылған күніңізбен, әкешім»",   photo: "img/decor/akeshim.jpg?v=3" },
+  ];
+  const CANDLES = [
     { name: "Свечи бордовые",                        photo: "img/decor/svechi-bordo.jpg?v=3" },
     { name: "Свечи разноцветные",                    photo: "img/decor/svechi-mix.jpg?v=3" },
     { name: "Свечи розовые",                         photo: "img/decor/svechi-rozovye.jpg?v=3" },
@@ -793,9 +801,11 @@
 
   const money = n => n.toLocaleString("ru-RU").replace(/\s/g, " ") + " ₸";
   const kg = w => parseFloat(String(w).replace(",", "."));   // "1,5 кг" → 1.5
-  const priceFor = (c, w) => c.prices[Math.max(1, Math.min(5, Math.round(w))) - 1];  // цена за w кг
-  const cakeFrom = c => c.prices[0];                                                 // стартовая цена (1 кг)
-  const priceList = c => WEIGHTS.map(w => `${w} кг — ${money(priceFor(c, w))}`);
+  const priceFor = (c, w) => c.prices[Math.max(1, Math.min(5, Math.round(w))) - 1];  // цена за целый вес
+  const priceAt = (c, w) => { const lo = Math.max(1, Math.min(5, Math.floor(w))), hi = Math.max(1, Math.min(5, Math.ceil(w))); const pl = c.prices[lo - 1], ph = c.prices[hi - 1]; return Math.round((pl + (ph - pl) * (w - lo)) / 10) * 10; };
+  const cakePrice = c => priceAt(c, kg(c.weight));   // цена при стандартном весе
+  const MARKUP = 1.2;                                // «старая» цена = текущая + 20% (скидка 20%)
+  const oldPrice = p => Math.round(p * MARKUP / 10) * 10;
 
   /* Фото торта в нужной форме: родная форма — основное фото,
      остальные — img/shapes/<файл>-<форма>.jpg */
@@ -814,12 +824,12 @@
   const grid = document.getElementById("cake-grid");
   grid.innerHTML = CAKES.map((c, i) => `
     <article class="card reveal" role="button" tabindex="0" data-i="${i}" aria-label="${esc(c.name)} — подробнее">
-      <div class="card-media"><img src="${esc(c.photo)}" alt="Торт «${esc(c.name)}»" loading="lazy" decoding="async"></div>
+      <div class="card-media"><span class="card-badge">−20%</span><img src="${esc(c.photo)}" alt="Торт «${esc(c.name)}»" loading="lazy" decoding="async"></div>
       <div class="card-body">
         <h3 class="card-title">${esc(c.name)}</h3>
         <p class="card-text">${esc(firstSentence(c.text))}</p>
         <div class="card-foot">
-          <span class="card-sizes"><b>от ${money(cakeFrom(c))}</b>1–5 кг · ${esc(c.filling.toLowerCase())}</span>
+          <span class="card-sizes"><b>${money(cakePrice(c))}</b><span class="old"><s>${money(oldPrice(cakePrice(c)))}</s> · ${esc(c.filling.toLowerCase())}</span></span>
           <span class="card-more">Подробнее<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
         </div>
       </div>
@@ -852,19 +862,16 @@
     mImg.src = cur.photo; mImg.alt = `Торт «${cur.name}»`;
     document.getElementById("m-title").textContent = cur.name;
     document.getElementById("m-facts").innerHTML =
-      `<span><small>Размер</small><b>1–5 кг</b></span>` +
+      `<span><small>Стандартный вес</small><b>${esc(cur.weight)}</b></span>` +
       `<span><small>Начинка</small><b>${esc(cur.filling)}</b></span>` +
-      `<span class="facts-price"><small>Цена</small><b>от ${money(cakeFrom(cur))}</b><em>за 1 кг</em></span>`;
-    document.getElementById("m-prices").innerHTML =
-      `<span class="pr-title">Цена по весу</span>` +
-      WEIGHTS.map(w => `<span class="pr-row"><em>${w} кг</em><b>${money(priceFor(cur, w))}</b></span>`).join("");
+      `<span class="facts-price"><small>Цена · −20%</small><b>${money(cakePrice(cur))}</b><em><s>${money(oldPrice(cakePrice(cur)))}</s></em></span>`;
     document.getElementById("m-text").textContent = cur.text;
     document.getElementById("m-cta").href = waLink(
       `Здравствуйте! Хочу заказать торт.\n\n` +
       `🎂 Торт: «${cur.name}»\n` +
       `🍰 Начинка: ${cur.filling.toLowerCase()}\n` +
-      `💰 Цена по весу:\n${priceList(cur).join("\n")}\n\n` +
-      `✍️ Напишите, какой вес хотите.\n\n` +
+      `⚖️ Вес: ${cur.weight}\n` +
+      `💰 Цена: ${money(cakePrice(cur))} (со скидкой 20%, обычная ${money(oldPrice(cakePrice(cur)))})\n\n` +
       `📷 Фото: ${abs(cur.photo)}`
     );
     resetBuilder();
@@ -883,11 +890,13 @@
   const bImg = document.getElementById("b-img"), bTag = document.getElementById("b-tag");
   const bAddons = document.getElementById("b-addons"), bDecor = document.getElementById("b-decor");
   const bSelf = document.getElementById("b-self");
-  let bW = null, bS = null, bA = new Set(), bD = false, bC = new Set();
-  const bDecors = document.getElementById("b-decors"), bDOpen = document.getElementById("b-dopen"), bDPanel = document.getElementById("b-dpanel");
+  let bW = null, bS = null, bA = new Set(), bD = false, bTop = null, bCan = null;
+  const bToppers = document.getElementById("b-toppers"), bCandles = document.getElementById("b-candles");
+  const bDOpen = document.getElementById("b-dopen"), bDPanel = document.getElementById("b-dpanel");
   bDOpen.addEventListener("click", () => { const o = bDPanel.hidden; bDPanel.hidden = !o; bDOpen.setAttribute("aria-expanded", o); });
-  bDecors.innerHTML = DECOR.map((d, k) =>
-    `<button type="button" class="pick" role="checkbox" aria-checked="false" data-c="${k}"><img src="${d.photo}" alt="" loading="lazy" decoding="async"><i></i><span>${esc(d.name)}<small>+${money(DECOR_PRICE)}</small></span></button>`).join("");
+  const decorCard = (d, k) => `<button type="button" class="pick" role="radio" aria-checked="false" data-k="${k}"><img src="${d.photo}" alt="" loading="lazy" decoding="async"><i></i><span>${esc(d.name)}<small>бесплатно</small></span></button>`;
+  bToppers.innerHTML = TOPPERS.map(decorCard).join("");
+  bCandles.innerHTML = CANDLES.map(decorCard).join("");
   bAddons.innerHTML = ADDONS.map((a, k) =>
     `<button type="button" class="pick" role="checkbox" aria-checked="false" data-a="${k}"><i></i><span>${esc(a.name)}<small>${esc(a.amount)} · +${money(a.price)}</small></span></button>`).join("");
 
@@ -909,11 +918,13 @@
     });
   }
   // Строки о добавках и декоре для сообщения
-  const addonsSum = () => [...bA].reduce((s, k) => s + ADDONS[k].price, 0) + bC.size * DECOR_PRICE;
+  const addonsSum = () => [...bA].reduce((s, k) => s + ADDONS[k].price, 0);
   const onlyAddons = () => [...bA].reduce((s, k) => s + ADDONS[k].price, 0);
+  const lc = s => s[0].toLowerCase() + s.slice(1);
   const extras = () =>
     (bA.size ? `➕ Добавки: ${[...bA].sort().map(k => `${ADDONS[k].name.toLowerCase()} ${ADDONS[k].amount} (+${money(ADDONS[k].price)})`).join(", ")}\n` : "") +
-    (bC.size ? `🎀 Декор: ${[...bC].sort((a, b) => a - b).map(k => DECOR[k].name[0].toLowerCase() + DECOR[k].name.slice(1)).join(", ")} (+${money(DECOR_PRICE)} за шт, всего +${money(bC.size * DECOR_PRICE)})\n` : "") +
+    (bTop !== null ? `🎀 Надпись: ${lc(TOPPERS[bTop].name)} (бесплатно)\n` : "") +
+    (bCan !== null ? `🕯️ Свечи: ${lc(CANDLES[bCan].name)} (бесплатно)\n` : "") +
     (bD ? `✨ Другой декор: обсудим (цена по договорённости)\n` : "");
 
   function updateBuilder() {
@@ -922,18 +933,16 @@
       const on = bA.has(+b.dataset.a);
       b.classList.toggle("on", on); b.setAttribute("aria-checked", on);
     });
-    bDecors.querySelectorAll(".pick").forEach(b => {
-      const on = bC.has(+b.dataset.c);
-      b.classList.toggle("on", on); b.setAttribute("aria-checked", on);
-    });
+    bToppers.querySelectorAll(".pick").forEach(b => { const on = +b.dataset.k === bTop; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    bCandles.querySelectorAll(".pick").forEach(b => { const on = +b.dataset.k === bCan; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
     bDecor.classList.toggle("on", bD);
-    const dn = bC.size + (bD ? 1 : 0);
+    const dn = (bTop !== null ? 1 : 0) + (bCan !== null ? 1 : 0) + (bD ? 1 : 0);
     bDOpen.classList.toggle("on", dn > 0);
-    document.getElementById("b-dopen-text").textContent = dn ? `Декор: выбрано ${dn}` + (bC.size ? ` · ${money(bC.size * DECOR_PRICE)}` : ``) : "Декор на выбор · 450 ₸"; bDecor.setAttribute("aria-pressed", bD);
+    document.getElementById("b-dopen-text").textContent = dn ? `Декор: выбрано ${dn} · бесплатно` : "Надпись и свечи · бесплатно"; bDecor.setAttribute("aria-pressed", bD);
     const ok = bW !== null && bS !== null;
     bSend.classList.toggle("off", !ok);
     bSend.setAttribute("aria-disabled", !ok);
-    const more = (bA.size ? ` · добавки: ${bA.size}` : "") + (bC.size ? ` · декор: ${bC.size}` : "") + (bD ? " · свой декор" : "");
+    const more = (bA.size ? ` · добавки: ${bA.size}` : "") + ((bTop !== null || bCan !== null) ? " · декор" : "") + (bD ? " · свой декор" : "");
     bHint.textContent = ok ? `Ваш торт: ${bW} кг · ${SHAPES[bS].name.toLowerCase()}${more}`
       : bW === null && bS === null ? "Выберите вес и форму" : bW === null ? "Осталось выбрать вес" : "Осталось выбрать форму";
     // «Я сам(а) скажу форму»: всё, кроме формы, без фото; вес — по форме
@@ -942,7 +951,7 @@
       `⚖️ Вес: рассчитаем по выбранной форме\n` +
       `🔷 Форма: \n` +
       extras() +
-      `💰 Цена: торт — от ${money(cakeFrom(cur))} (1 кг)` + (bA.size || bC.size ? `, добавки и декор — ${money(addonsSum())}` : ``) + `\n\n` +
+      `💰 Цена: торт — от ${money(priceFor(cur, 1))} (1 кг, со скидкой 20%)` + (bA.size ? `, добавки — ${money(addonsSum())}` : ``) + `\n\n` +
       `✍️ Напишите, какую форму хотите видеть: `
     );
     // Превью: торт в выбранной форме
@@ -960,19 +969,19 @@
       `⚖️ Вес: ${bW} кг — ${money(priceFor(cur, bW))}\n` +
       `🔷 Форма: ${SHAPES[bS].msg}\n` +
       extras() +
-      `💰 Итого: ≈ ${money(priceFor(cur, bW) + addonsSum())}` + (bD ? ` + другой декор` : ``) + `\n\n` +
+      `💰 Итого: ≈ ${money(priceFor(cur, bW) + addonsSum())} (цена торта со скидкой 20%)` + (bD ? ` + другой декор` : ``) + `\n\n` +
       `📷 Фото в выбранной форме: ${abs(shapePhoto(cur, SHAPES[bS].key))}`
     ) : "#";
     // Итого в окне
-    const add = onlyAddons(), dec = bC.size * DECOR_PRICE;
-    const tail = (add ? ` · добавки — ${money(add)}` : ``) + (dec ? ` · декор — ${money(dec)}` : ``) + (bD ? ` · другой декор — по договорённости` : ``);
+    const add = onlyAddons();
+    const tail = (add ? ` · добавки — ${money(add)}` : ``) + ((bTop !== null || bCan !== null) ? ` · декор — бесплатно` : ``) + (bD ? ` · другой декор — по договорённости` : ``);
     if (bW === null) {
-      bTotal.innerHTML = `<span>Итого</span><b>—</b><small>Выберите вес: от ${money(cakeFrom(cur))} (1 кг)${tail}</small>`;
+      bTotal.innerHTML = `<span>Итого</span><b>—</b><small>Выберите вес: от ${money(priceFor(cur, 1))} (1 кг)${tail}</small>`;
     } else {
-      bTotal.innerHTML = `<span>Итого</span><b>≈ ${money(priceFor(cur, bW) + add + dec)}</b><small>Торт ${bW} кг — ${money(priceFor(cur, bW))}${tail}</small>`;
+      bTotal.innerHTML = `<span>Итого</span><b>≈ ${money(priceFor(cur, bW) + add)}</b><small>Торт ${bW} кг — ${money(priceFor(cur, bW))}${tail}</small>`;
     }
   }
-  function resetBuilder() { bW = null; bS = null; bA = new Set(); bD = false; bC = new Set(); bDPanel.hidden = true; bDOpen.setAttribute("aria-expanded", false); bImg.removeAttribute("src"); renderWeights(); updateBuilder(); }
+  function resetBuilder() { bW = null; bS = null; bA = new Set(); bD = false; bTop = null; bCan = null; bDPanel.hidden = true; bDOpen.setAttribute("aria-expanded", false); bImg.removeAttribute("src"); renderWeights(); updateBuilder(); }
 
   // Крестик окна торта не виден, пока открыто «Соберу сам(а)»
   builder.addEventListener("close", () => modal.classList.remove("covered"));
@@ -987,10 +996,8 @@
     const k = +b.dataset.a; bA.has(k) ? bA.delete(k) : bA.add(k); updateBuilder();
   });
   bDecor.addEventListener("click", () => { bD = !bD; updateBuilder(); });
-  bDecors.addEventListener("click", e => {
-    const b = e.target.closest(".pick"); if (!b) return;
-    const k = +b.dataset.c; bC.has(k) ? bC.delete(k) : bC.add(k); updateBuilder();
-  });
+  bToppers.addEventListener("click", e => { const b = e.target.closest(".pick"); if (!b) return; const k = +b.dataset.k; bTop = (bTop === k ? null : k); updateBuilder(); });
+  bCandles.addEventListener("click", e => { const b = e.target.closest(".pick"); if (!b) return; const k = +b.dataset.k; bCan = (bCan === k ? null : k); updateBuilder(); });
   bWeights.addEventListener("click", e => { const b = e.target.closest(".pick"); if (b) { bW = +b.dataset.w; updateBuilder(); } });
   bShapes.addEventListener("click", e => { const b = e.target.closest(".pick"); if (b) { bS = +b.dataset.s; updateBuilder(); } });
   bSend.addEventListener("click", e => {
