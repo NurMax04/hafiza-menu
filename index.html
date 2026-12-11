@@ -266,6 +266,8 @@
   .or{display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--cream-45)}
   .or::before,.or::after{content:"";flex:1;height:1px;background:var(--cream-15)}
   .btn-build{background:transparent;cursor:pointer}
+  .btn-solid.btn-build{background:var(--cream);border:0}
+  .btn-solid.btn-build:hover{background:#fff}
   .btn-build svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
   .btn-build small{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:none;opacity:.7}
 
@@ -292,7 +294,11 @@
   .pick:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
   .weights{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
   .weights .pick{min-height:52px;border-radius:12px;font-size:13px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-  .weights .pick small{font-size:10px;font-weight:500;opacity:.65}
+  .weights .pick small{font-size:10px;font-weight:600;opacity:.9}
+  .weights .pick s{font-size:9px;opacity:.45}
+  .weights .pick{min-height:60px}
+  .w-badge{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:999px;background:var(--cream);color:var(--wine);font-size:9px;font-weight:700;letter-spacing:.08em;vertical-align:1px}
+  .mini-total small s{opacity:.7}
   .mini-total{
     display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px;margin-top:18px;
     padding:12px 14px;border-radius:14px;background:var(--wine-deep);border:1px solid var(--cream-15);
@@ -627,14 +633,14 @@
       <p class="modal-text" id="m-text"></p>
       <p class="modal-note">Цена со скидкой 20%. Другой вес и точную стоимость подтвердим в&nbsp;WhatsApp.</p>
       <div class="modal-actions">
-        <a class="btn btn-solid" id="m-cta" href="https://wa.me/77066429903" target="_blank" rel="noopener">
-          <svg><use href="#i-wa"/></svg>Заказать как на фото
-        </a>
-        <div class="or">или</div>
-        <button class="btn btn-line btn-build" id="m-build" type="button">
+        <button class="btn btn-solid btn-build" id="m-build" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
           Соберу сам(а) <small>· вес и форма</small>
         </button>
+        <div class="or">или</div>
+        <a class="btn btn-line" id="m-cta" href="https://wa.me/77066429903" target="_blank" rel="noopener">
+          <svg><use href="#i-wa"/></svg>Заказать как на фото
+        </a>
       </div>
     </div>
   </div>
@@ -656,7 +662,7 @@
         </div>
       </div>
 
-      <div class="modal-label" id="b-wlabel">Вес</div>
+      <div class="modal-label" id="b-wlabel">Вес <span class="w-badge">скидка −20%</span></div>
       <div class="weights" id="b-weights" role="radiogroup" aria-labelledby="b-wlabel"></div>
 
       <div class="modal-label" id="b-alabel">Добавки <span class="opt-note">· по желанию</span></div>
@@ -822,7 +828,8 @@
 
   // Карточки тортов
   const grid = document.getElementById("cake-grid");
-  grid.innerHTML = CAKES.map((c, i) => `
+  // по возрастанию цены (data-i — индекс в CAKES)
+  grid.innerHTML = CAKES.map((c, i) => [c, i]).sort((a, b) => cakePrice(a[0]) - cakePrice(b[0])).map(([c, i]) => `
     <article class="card reveal" role="button" tabindex="0" data-i="${i}" aria-label="${esc(c.name)} — подробнее">
       <div class="card-media"><span class="card-badge">−20%</span><img src="${esc(c.photo)}" alt="Торт «${esc(c.name)}»" loading="lazy" decoding="async"></div>
       <div class="card-body">
@@ -901,7 +908,7 @@
     `<button type="button" class="pick" role="checkbox" aria-checked="false" data-a="${k}"><i></i><span>${esc(a.name)}<small>${esc(a.amount)} · +${money(a.price)}</small></span></button>`).join("");
 
   const renderWeights = () => { bWeights.innerHTML = WEIGHTS.map(w =>
-    `<button type="button" class="pick" role="radio" aria-checked="false" data-w="${w}">${w} кг<small>${money(priceFor(cur, w))}</small></button>`).join(""); };
+    `<button type="button" class="pick" role="radio" aria-checked="false" data-w="${w}">${w} кг<small>${money(priceFor(cur, w))}</small><s>${money(oldPrice(priceFor(cur, w)))}</s></button>`).join(""); };
   const bTotal = document.getElementById("b-total");
   bShapes.innerHTML = SHAPES.map((s, k) =>
     `<button type="button" class="pick" role="radio" aria-checked="false" data-s="${k}"><svg viewBox="0 0 74 56" aria-hidden="true">${s.svg}</svg>${s.name}</button>`).join("");
@@ -978,7 +985,7 @@
     if (bW === null) {
       bTotal.innerHTML = `<span>Итого</span><b>—</b><small>Выберите вес: от ${money(priceFor(cur, 1))} (1 кг)${tail}</small>`;
     } else {
-      bTotal.innerHTML = `<span>Итого</span><b>≈ ${money(priceFor(cur, bW) + add)}</b><small>Торт ${bW} кг — ${money(priceFor(cur, bW))}${tail}</small>`;
+      bTotal.innerHTML = `<span>Итого</span><b>≈ ${money(priceFor(cur, bW) + add)}</b><small>Торт ${bW} кг — ${money(priceFor(cur, bW))} <s>${money(oldPrice(priceFor(cur, bW)))}</s> · −20%${tail}</small>`;
     }
   }
   function resetBuilder() { bW = null; bS = null; bA = new Set(); bD = false; bTop = null; bCan = null; bDPanel.hidden = true; bDOpen.setAttribute("aria-expanded", false); bImg.removeAttribute("src"); renderWeights(); updateBuilder(); }
